@@ -7,7 +7,7 @@ import "@a2ui/lit";
 import "@m3e/web/theme";
 import { MessageProcessor, type ProcessableMessage, type SurfaceModel } from "@a2ui/web_core";
 
-import { m3eBasicCatalog } from "../../src/index";
+import { m3eBasicCatalog, m3eCatalog } from "../../src/index";
 // Also exposes `window.conformance`, the in-page half of the adapter conformance run.
 import "../conformance/page";
 
@@ -32,7 +32,7 @@ const start = (): Session => {
   document.body.append(theme);
 
   const outbound: Record<string, unknown>[] = [];
-  const processor = new MessageProcessor<never>([m3eBasicCatalog as never], undefined, {
+  const processor = new MessageProcessor<never>([m3eBasicCatalog as never, m3eCatalog as never], undefined, {
     outboundListener: (message: unknown) => {
       outbound.push(structuredClone(message) as Record<string, unknown>);
     },

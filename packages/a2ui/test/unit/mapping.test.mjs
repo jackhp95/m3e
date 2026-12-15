@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { checkMapping, checkSourceCoverage, readSource } from "../../scripts/lib/check-mapping.mjs";
+import { checkMapping, checkRenderedTags, checkSourceCoverage, readSource } from "../../scripts/lib/check-mapping.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const mapping = JSON.parse(readFileSync(join(root, "mapping.json"), "utf8"));
@@ -25,7 +25,7 @@ test("the shipped mapping covers exactly the 18 Basic components and is consiste
 });
 
 test("every M3E element the source renders is declared in the mapping", () => {
-  const source = readSource(join(root, "src"));
+  const source = readSource(join(root, "src"), "basic");
   assert.deepEqual(checkSourceCoverage(mapping, source), []);
 });
 
@@ -62,4 +62,14 @@ test("the CLI exits non-zero on a deliberately bad mapping and zero on the real 
 test("source coverage catches an element the mapping forgot", () => {
   const errors = checkSourceCoverage(mapping, "html`<m3e-fab></m3e-fab><m3e-a2ui-row></m3e-a2ui-row><m3e-button>`");
   assert.deepEqual(errors, ["source renders <m3e-fab> but the mapping does not declare it"]);
+});
+
+test("the m3e catalog elements render only tags that coverage.json accounts for", () => {
+  const coverage = JSON.parse(readFileSync(join(root, "coverage.json"), "utf8"));
+  assert.deepEqual(checkRenderedTags(coverage, readSource(join(root, "src"), "m3e")), []);
+});
+
+test("a rendered tag missing from coverage.json is reported", () => {
+  const coverage = { components: { Fab: { tag: "m3e-fab", folds: [] } } };
+  assert.deepEqual(checkRenderedTags(coverage, "html`<m3e-fab></m3e-fab><m3e-a2ui-x></m3e-a2ui-x><m3e-nope>`"), ["source renders <m3e-nope> but coverage.json does not account for it"]);
 });

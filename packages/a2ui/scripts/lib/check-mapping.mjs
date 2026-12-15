@@ -77,9 +77,23 @@ export const checkSourceCoverage = (mapping, source) => {
   return [...used].filter((tag) => !declared.has(tag)).map((tag) => `source renders <${tag}> but the mapping does not declare it`);
 };
 
-/** Concatenated TypeScript source under `dir`. */
-export const readSource = (dir) =>
+/**
+ * The full catalog's elements (`src/m3e/`) may render only tags that coverage.json accounts for:
+ * the primary tag of a component, or a tag folded into one.
+ * @param {{ components: Record<string, { tag: string | null, folds: string[] }> }} coverage
+ * @param {string} source concatenated TypeScript source of the m3e catalog elements
+ * @returns {string[]}
+ */
+export const checkRenderedTags = (coverage, source) => {
+  const known = new Set(Object.values(coverage.components).flatMap((e) => [...(e.tag ? [e.tag] : []), ...e.folds]));
+  const used = new Set([...source.matchAll(/<(m3e-[a-z0-9-]+)/g)].map((m) => m[1]).filter((t) => !t.startsWith("m3e-a2ui-")));
+  return [...used].filter((tag) => !known.has(tag)).map((tag) => `source renders <${tag}> but coverage.json does not account for it`);
+};
+
+/** Concatenated TypeScript source under `dir`; `only` limits it to files under (`"m3e"`) or outside (`"basic"`) `dir/m3e`. */
+export const readSource = (dir, only) =>
   readdirSync(dir, { recursive: true })
-    .filter((f) => String(f).endsWith(".ts"))
+    .map(String)
+    .filter((f) => f.endsWith(".ts") && (only === undefined || f.startsWith("m3e/") === (only === "m3e")))
     .map((f) => readFileSync(join(dir, String(f)), "utf8"))
     .join("\n");
