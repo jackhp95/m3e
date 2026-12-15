@@ -22,22 +22,46 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./transport": {
+      "types": "./dist/transport/index.d.ts",
+      "default": "./dist/transport/index.js"
+    },
+    "./ag-ui": {
+      "types": "./dist/ag-ui/index.d.ts",
+      "default": "./dist/ag-ui/index.js"
+    },
+    "./mcp-apps": {
+      "types": "./dist/mcp-apps/index.d.ts",
+      "default": "./dist/mcp-apps/index.js"
+    },
+    "./mcp-apps/server": {
+      "types": "./dist/mcp-apps/server.d.ts",
+      "default": "./dist/mcp-apps/server.js"
+    },
+    "./mcp-apps/node": {
+      "types": "./dist/mcp-apps/node.d.ts",
+      "default": "./dist/mcp-apps/node.js"
+    },
+    "./mcp-app.html": "./dist/mcp-app.html"
   },
   "files": [
     "dist",
     "mapping.json"
   ],
   "scripts": {
-    "build": "rimraf dist && tsc -p tsconfig.json",
+    "build": "rimraf dist && tsc -p tsconfig.json && tsc -p tsconfig.server.json && npm run build:mcp-app",
     "cem": "echo \"@m3e/a2ui: using @m3e/web manifest\"",
-    "lint": "node scripts/require-web-built.mjs && eslint ./src ./test ./scripts ./*.ts ./*.js && node scripts/check-mapping.mjs",
+    "lint": "node scripts/require-web-built.mjs && eslint ./src ./test ./scripts ./apps ./*.ts ./*.js && node scripts/check-mapping.mjs",
     "test": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs && playwright test",
     "test:unit": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs",
     "build:harness": "node scripts/require-web-built.mjs && rollup -c rollup.harness.config.js",
     "fetch:official": "node scripts/fetch-official.mjs",
     "clean": "rimraf dist test-results harness-dist playwright-report",
-    "clean:coverage": "rimraf coverage"
+    "clean:coverage": "rimraf coverage",
+    "build:mcp-app": "rollup -c rollup.mcp-app.config.js",
+    "build:e2e": "npm run build:harness && npm run build:mcp-app && rollup -c rollup.transports.config.js",
+    "fetch:transport-specs": "node scripts/fetch-transport-specs.mjs"
   },
   "dependencies": {
     "@a2ui/markdown-it": "0.2.6",
@@ -47,14 +71,30 @@
   "peerDependencies": {
     "@a2ui/lit": "0.17.1",
     "@m3e/web": "^2.14.1",
-    "lit": "^3.3.0"
+    "lit": "^3.3.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.5.0"
   },
   "devDependencies": {
     "@a2ui/lit": "0.17.1",
+    "@ag-ui/client": "1.0.5",
+    "@ag-ui/core": "1.0.5",
     "@m3e/web": "^2.14.1",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/core": "2.5.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.5.0",
     "@rollup/plugin-commonjs": "29.1.2",
     "@types/node": "^22.0.0",
     "lit": "^3.3.0",
     "yaml": "2.8.1"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/ext-apps": {
+      "optional": true
+    },
+    "@modelcontextprotocol/server": {
+      "optional": true
+    }
   }
 }

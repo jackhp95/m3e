@@ -9,6 +9,6 @@
     "inlineSources": false,
     "noEmitOnError": true
   },
-  "include": ["src/**/*.ts", "test/harness/**/*.ts", "test/conformance/**/*.ts"],
-  "exclude": ["test/harness/expect-rendered.ts"]
+  "include": ["src/**/*.ts", "test/harness/**/*.ts", "test/conformance/**/*.ts", "test/ag-ui/*.ts", "test/mcp-host/*.ts"],
+  "exclude": ["test/harness/expect-rendered.ts", "src/mcp-apps/node.ts"]
 }

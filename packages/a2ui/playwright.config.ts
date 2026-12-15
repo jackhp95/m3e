@@ -30,7 +30,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium" }],
   webServer: {
-    command: `npm run build:harness && node scripts/serve-harness.mjs ${port}`,
+    command: `npm run build:e2e && node scripts/serve-harness.mjs ${port}`,
     url: `${baseURL}/index.html`,
     reuseExistingServer: false,
     timeout: 240_000,
