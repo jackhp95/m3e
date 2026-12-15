@@ -29,12 +29,12 @@
     "mapping.json"
   ],
   "scripts": {
-    "build": "rimraf dist && tsc -p tsconfig.json",
+    "build": "node scripts/require-web-built.mjs && rimraf dist && tsc -p tsconfig.json",
     "cem": "echo \"@m3e/a2ui: using @m3e/web manifest\"",
-    "lint": "eslint ./src ./test ./scripts ./*.ts ./*.js && node scripts/check-mapping.mjs",
-    "test": "rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs && playwright test",
-    "test:unit": "rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs",
-    "build:harness": "rollup -c rollup.harness.config.js",
+    "lint": "node scripts/require-web-built.mjs && eslint ./src ./test ./scripts ./*.ts ./*.js && node scripts/check-mapping.mjs",
+    "test": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs && playwright test",
+    "test:unit": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs",
+    "build:harness": "node scripts/require-web-built.mjs && rollup -c rollup.harness.config.js",
     "fetch:official": "node scripts/fetch-official.mjs",
     "clean": "rimraf dist test-results harness-dist playwright-report",
     "clean:coverage": "rimraf coverage"

@@ -72,6 +72,12 @@ No stock `a2ui-basic-*` element is used, so no `--a2ui-*` → `--md-sys-*` bridg
 
 ## Testing
 
+`build`, `lint`, `test`, `test:unit` and `build:harness` need a built `@m3e/web` (its `dist/` and `dist/custom-elements.json`). They stop with a message when it is missing; build it once from the repo root:
+
+```sh
+npm run build -w @m3e/web && npm run cem -w @m3e/web
+```
+
 ```sh
 npm run lint -w @m3e/a2ui   # eslint + mapping manifest check
 npm test -w @m3e/a2ui       # unit tests, then Playwright (real Chromium, no network)
