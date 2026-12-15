@@ -2,12 +2,16 @@
  * `@m3e/a2ui/ag-ui`: connects an AG-UI agent to an A2UI `MessageProcessor`.
  *
  * Inbound, it feeds the A2UI messages carried by `a2ui-surface` activities into
- * `processor.processMessages()`; outbound, it sends the processor's `action`, `callAgentFunction`,
- * `rendererFunctionResponse` and `error` messages back as the next AG-UI run. It never interprets A2UI
- * itself (that is `@a2ui/web_core`). See `./reconcile.ts` for the wire shape and its source.
+ * `processor.processMessages()`; outbound, it sends the processor's `action`, `callAgentFunction` and
+ * `rendererFunctionResponse` messages back as the next AG-UI run. Renderer `error` messages do not
+ * start a run (the AG-UI A2UI middleware reads only `a2uiAction.userAction`, so a run would carry
+ * nothing the agent can use, and an agent reply that fails validation would loop): they go to
+ * `onRendererError`. It never interprets A2UI itself (that is `@a2ui/web_core`). See
+ * `./reconcile.ts` for the wire shape and its source.
  *
  * It depends on AG-UI only structurally (any object shaped like `@ag-ui/client`'s `AbstractAgent`
- * works), so `@ag-ui/client` is an optional peer, needed only to build the agent you pass in.
+ * works), so it imports no `@ag-ui/*` code and declares no dependency on it; you need
+ * `@ag-ui/client` only to build the agent you pass in.
  */
 import { MessageProcessor, type Catalog, type SurfaceModel } from "@a2ui/web_core";
 
@@ -36,6 +40,8 @@ export interface AgUiConnectionOptions {
   readonly onSurfaceDeleted?: (surfaceId: string) => void;
   /** Called with a note for each processing or send failure; nothing is ever thrown. */
   readonly onError?: (error: string) => void;
+  /** Called with each outbound renderer `error` message (default: reported through `onError`). Forward it yourself if your agent wants it. */
+  readonly onRendererError?: (message: Readonly<Record<string, unknown>>) => void;
 }
 
 export interface AgUiConnection {
@@ -67,6 +73,10 @@ export const connectAgUi = (agent: AgUiAgentLike, options: AgUiConnectionOptions
     {
       unifiedOutbound: true,
       outboundListener: (message: unknown) => {
+        const outbound = message as Record<string, unknown>;
+        if (typeof outbound.error === "object" && outbound.error !== null) {
+          return options.onRendererError ? options.onRendererError(outbound) : report(`renderer error: ${JSON.stringify(outbound)}`);
+        }
         const props = forwardedPropsFor(message as Record<string, unknown>, metadata.a2uiRendererCapabilities);
         agent.runAgent({ forwardedProps: props }).catch((error: unknown) => report(`runAgent failed: ${String(error)}`));
       },
