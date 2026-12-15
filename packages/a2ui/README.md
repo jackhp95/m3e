@@ -70,6 +70,61 @@ No stock `a2ui-basic-*` element is used, so no `--a2ui-*` → `--md-sys-*` bridg
 - **Icon** names are mapped from A2UI's camelCase to Material Symbols ligatures. The Material Symbols font is optional: without it the ligature text shows. Load it yourself (for example from Google Fonts or self-hosted) when you want glyphs.
 - **Accessibility**: `accessibility.label`/`description` are placed on the native control inside the M3E field. M3E renders that control in a shadow root, so `TextField` and `DateTimeInput` reach into it (`m3e-text-field` → `input`/`textarea`, `m3e-date-field` → `m3e-date-input`). That coupling is covered by the accessibility conformance cases below.
 
+## Transports and hosts
+
+The renderer is transport-neutral: everything below only feeds `processor.processMessages()` and forwards the processor's outbound messages. Each lives in its own entry point, so the main entry pulls in none of it.
+
+### `@m3e/a2ui/transport`
+
+Helpers for the A2UI transport bindings:
+
+- `rendererCapabilitiesMetadata(catalogs)` builds the `a2uiRendererCapabilities` metadata (the catalogs' ids as `supportedCatalogIds`) for A2A message metadata or AG-UI `forwardedProps`.
+- `messagesFromA2aParts(parts)` reads A2A DataParts with `mimeType: application/a2ui+json`; `a2aDataPart(messages)` builds one.
+- `messagesFromMcpToolResult(result)` reads an MCP tool result (`_meta["org.a2ui/ui"]` first, then embedded `a2ui://` resources; `isError` results are ignored); `mcpEmbeddedResource(uri, messages)` builds one.
+- `mountSurfaces(processor, element)` mounts an `<a2ui-surface>` per created surface and removes it on delete.
+
+Each reader returns `{ messages, errors }` and never throws.
+
+### `@m3e/a2ui/ag-ui`
+
+Connects an AG-UI agent (anything shaped like `@ag-ui/client`'s `AbstractAgent`; this package imports no `@ag-ui/*` code) to a processor, using the binding of `@ag-ui/a2ui-middleware`: A2UI messages arrive in `a2ui-surface` activities (`a2ui_operations`), and a user action goes back as the next run's `forwardedProps.a2uiAction.userAction`.
+
+```ts
+import "@a2ui/lit";
+import "@m3e/web/all";
+import { HttpAgent } from "@ag-ui/client";
+import { connectAgUi } from "@m3e/a2ui/ag-ui";
+import { mountSurfaces } from "@m3e/a2ui/transport";
+
+const agent = new HttpAgent({ url: "/agent" });
+const connection = connectAgUi(agent, { onError: console.warn });
+mountSurfaces(connection.processor, document.querySelector("#surfaces")!);
+await connection.run(); // first turn, with a2uiRendererCapabilities in forwardedProps
+```
+
+Renderer `error` messages do not start a run (the middleware has no field for them); pass `onRendererError` to forward them yourself.
+
+### `@m3e/a2ui/mcp-apps`
+
+Puts the renderer inside an [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) host such as Claude or ChatGPT, following the official guide "A2UI in MCP Apps". The package ships a prebuilt, self-contained page, `@m3e/a2ui/mcp-app.html` (renderer, `@m3e/web`, styles; no network requests), that a server registers as a `ui://` resource:
+
+```ts
+import { McpServer } from "@modelcontextprotocol/server";
+import { registerA2uiAppResource, registerAppTool, a2uiToolResult } from "@m3e/a2ui/mcp-apps/server";
+import { readMcpAppHtml } from "@m3e/a2ui/mcp-apps/node";
+
+const server = new McpServer({ name: "my-server", version: "1.0.0" });
+const resourceUri = "ui://my-server/a2ui";
+registerA2uiAppResource(server, { resourceUri, html: readMcpAppHtml });
+registerAppTool(server, "show_form", { description: "Shows the form", _meta: { ui: { resourceUri } } }, async () =>
+  a2uiToolResult("a2ui://my-server/form", messages, "Here is the form."),
+);
+```
+
+Inside the page, `bridgeMcpApp(app, { host })` renders the A2UI messages of each tool result and turns every outbound message into a `tools/call` on the server: by default an action calls the tool named by the action with its `context` as arguments (the guide's convention); `actionMapping: "reserved"` uses the MCP extension's reserved tools (`a2ui_action`, `a2ui_error`, …) instead. The action's tool result is rendered in turn. Following the extension's loop-prevention rule, an error raised while applying an `a2ui_error` response is never reported back, and errors are coalesced while one `a2ui_error` call is in flight. Rendering A2UI from tool *input* is off unless you set `toolInputKey`.
+
+Limitations: the page bundles no icon font, so `Icon` shows its ligature name unless the host page provides Material Symbols; to serve another catalog, copy `apps/mcp-app/main.ts`, pass `catalogs` to `bridgeMcpApp`, and bundle it the same way (`rollup.mcp-app.config.js`).
+
 ## Testing
 
 `lint`, `test`, `test:unit` and `build:harness` need a built `@m3e/web` (its `dist/` and `dist/custom-elements.json`). They stop with a message when it is missing; build it once from the repo root:
