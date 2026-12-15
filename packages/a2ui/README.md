@@ -246,6 +246,14 @@ npm run fetch:official -w @m3e/a2ui   # re-fetch the vendored official fixtures 
 - `test/fixtures/m3e/` holds one example surface per M3E-catalog component (77, same format as the official examples). `test/e2e/m3e-catalog.spec.ts` renders each and asserts, through the content rules in `test/harness/expect-rendered.ts`, that every string the fixture describes is on screen. `test/e2e/m3e-inputs.spec.ts`, `m3e-actions.spec.ts` and `m3e-mixed-catalogs.spec.ts` drive the new components with real input and assert the data model and the exact outbound `action`, including a surface that mixes Basic and M3E components.
 - `test/e2e/conformance.spec.ts` runs `adapter_conformance.yaml` and `accessibility.yaml` against this catalog in Chromium. The in-page verifier (`test/conformance/page.ts`) is ported from upstream's Lit adapter harness; clicks and typing are real Playwright input. Deviations and not-applicable clauses are listed with reasons at the top of that file.
 
+### Accessibility, theming and visuals
+
+- `test/e2e/a11y-axe.spec.ts`: `@axe-core/playwright` (WCAG 2.0/2.1/2.2 A and AA plus best-practice rules) finds no serious or critical violation on any example surface (the 43 official, the 77 M3E fixtures, the mixed-catalog surface) under `<m3e-theme>`, in light and in dark, with tabs selected and modals opened. Two exceptions exist, each limited to a selector and explained in the spec: `label-content-name-mismatch` on `m3e-icon-button, m3e-fab` (the visible "text" is an icon-font ligature) and `aria-required-children` on `m3e-carousel, m3e-carousel-grid` (an `@m3e/web` role=grid without rows).
+- `test/e2e/a11y-keyboard.spec.ts`: Modal, Tabs, every ChoicePicker style, DateTimeInput, Select, Menu, SplitButton and FabMenu are operated with the keyboard alone, asserting the data model and the outbound action.
+- `test/e2e/a11y-motion.spec.ts`: under `prefers-reduced-motion: reduce` nothing is animating on any example surface.
+- `test/e2e/a11y-theme.spec.ts` and `test/unit/no-stock-vars.test.mjs`: no stock `--a2ui-*` variable is used in source or in any rendered stylesheet, inline style or computed style; the scheme changes the resolved colours.
+- `test/e2e/visual.spec.ts`: six surfaces x light/dark x default/compact density, committed under `test/e2e/__screenshots__/` (no platform suffix: they are rendered on macOS Chromium; regenerate with `--update-snapshots` elsewhere). No icon font is bundled, so icons show as their ligature text in the images.
+
 ## License
 
 [MIT](./LICENSE). The vendored fixtures under `test/fixtures/official/` are Apache-2.0.
