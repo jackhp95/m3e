@@ -1,0 +1,57 @@
+{
+  "name": "List",
+  "description": "A scrolling list with a template.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-List",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-List",
+        "components": [
+          {
+            "id": "root",
+            "component": "List",
+            "children": {
+              "componentId": "row",
+              "path": "/items"
+            }
+          },
+          {
+            "id": "row",
+            "component": "Text",
+            "text": {
+              "@path": "name"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-List",
+        "path": "/",
+        "value": {
+          "items": [
+            {
+              "name": "One"
+            },
+            {
+              "name": "Two"
+            },
+            {
+              "name": "Three"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

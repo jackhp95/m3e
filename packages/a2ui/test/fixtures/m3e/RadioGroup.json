@@ -1,0 +1,54 @@
+{
+  "name": "RadioGroup",
+  "description": "A radio group.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-RadioGroup",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-RadioGroup",
+        "components": [
+          {
+            "id": "root",
+            "component": "RadioGroup",
+            "label": "Size",
+            "options": [
+              {
+                "label": "Alpha",
+                "value": "a"
+              },
+              {
+                "label": "Beta",
+                "value": "b"
+              },
+              {
+                "label": "Gamma",
+                "value": "c"
+              }
+            ],
+            "value": {
+              "@path": "/v"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-RadioGroup",
+        "path": "/",
+        "value": {
+          "v": "a"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "SwipeReveal",
+  "description": "Swipe to reveal actions.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-SwipeReveal",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-SwipeReveal",
+        "components": [
+          {
+            "id": "root",
+            "component": "SwipeReveal",
+            "child": "t",
+            "trailingActions": [
+              {
+                "label": "Archive",
+                "icon": "archive",
+                "action": {
+                  "event": {
+                    "name": "archive"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "t",
+            "component": "Text",
+            "text": "Swipe this row"
+          }
+        ]
+      }
+    }
+  ]
+}

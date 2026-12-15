@@ -39,7 +39,11 @@ export interface Expectation {
 }
 
 /** Resolves a literal or `{"@path"}` value (relative to the template scope) to a string, else `undefined`. */
-export type Resolve = (value: Json) => string | undefined;
+export interface Resolve {
+  (value: Json): string | undefined;
+  /** The value itself (arrays and numbers included) after `@path` resolution. */
+  raw(value: Json): Json;
+}
 export type Rules = Readonly<Record<string, (component: Component, resolve: Resolve) => readonly Expectation[]>>;
 
 const isRecord = (v: Json): v is Record<string, Json> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -128,6 +132,73 @@ export const basicRules: Rules = {
   ],
 };
 
+// ---------------------------------------------------------------- m3e catalog rules
+
+/** `kind` strings from the entries of an array prop (`items`, `options`, `steps`, ...), one per named field. */
+const entries = (c: Component, r: Resolve, key: string, kind: Kind, ...fields: string[]): readonly Expectation[] =>
+  Array.isArray(c[key])
+    ? (c[key] as Json[]).flatMap((entry) => (isRecord(entry) ? fields.flatMap((f) => of(kind, tag(c), r(entry[f]))) : []))
+    : [];
+const props = (c: Component, r: Resolve, kind: Kind, ...names: string[]): readonly Expectation[] =>
+  names.flatMap((n) => of(kind, tag(c), r(c[n])));
+const combine =
+  (...parts: Array<(c: Component, r: Resolve) => readonly Expectation[]>) =>
+  (c: Component, r: Resolve) =>
+    parts.flatMap((part) => part(c, r));
+const label = (c: Component, r: Resolve) => props(c, r, "label", "label");
+const optionLabels = (c: Component, r: Resolve) => entries(c, r, "options", "text", "label");
+
+/** The strings each m3e-catalog component (beyond the Basic ones) must show, derived from its props. */
+export const m3eExtraRules: Rules = {
+  Switch: label,
+  Select: combine(label, optionLabels),
+  Combobox: combine(label, optionLabels),
+  NumberField: combine(label, (c, r) => props(c, r, "value", "value")),
+  RadioGroup: combine(label, optionLabels),
+  SegmentedButtons: combine(label, optionLabels),
+  FilterChips: combine(label, optionLabels),
+  InputChips: combine(label, (c, r) => {
+    const chips = r.raw(c.value);
+    return Array.isArray(chips) ? chips.flatMap((v) => text(tag(c), String(v))) : [];
+  }),
+  SearchBar: combine(label, (c, r) => props(c, r, "value", "value")),
+  SearchView: label,
+  Seekbar: label,
+  FormField: combine(label, (c, r) => props(c, r, "text", "hint", "error")),
+  IconButton: label,
+  Fab: label,
+  FabMenu: combine(label, (c, r) => entries(c, r, "items", "text", "label")),
+  SplitButton: combine(label, (c, r) => entries(c, r, "items", "text", "label")),
+  Chip: (c, r) => props(c, r, "text", "label"),
+  SuggestionChip: (c, r) => props(c, r, "text", "label"),
+  Menu: (c, r) => entries(c, r, "items", "text", "label"),
+  Tooltip: (c, r) => props(c, r, "text", "text"),
+  RichTooltip: combine((c, r) => props(c, r, "text", "text", "subhead"), (c, r) => entries(c, r, "actions", "text", "label")),
+  SwipeReveal: (c, r) => [...entries(c, r, "leadingActions", "label", "label"), ...entries(c, r, "trailingActions", "label", "label")],
+  Badge: (c, r) => props(c, r, "text", "text"),
+  Callout: (c, r) => props(c, r, "text", "label", "text"),
+  LoadingIndicator: label,
+  Progress: label,
+  TextHighlight: (c, r) => props(c, r, "text", "text"),
+  Accordion: (c, r) => entries(c, r, "items", "text", "title"),
+  Stepper: (c, r) => entries(c, r, "steps", "text", "label", "hint"),
+  Breadcrumb: (c, r) => entries(c, r, "items", "text", "label"),
+  Toc: combine((c, r) => props(c, r, "text", "title"), (c, r) => entries(c, r, "items", "text", "label")),
+  Tree: (c, r) => entries(c, r, "items", "text", "label"),
+  NavBar: (c, r) => entries(c, r, "items", "text", "label"),
+  NavRail: (c, r) => entries(c, r, "items", "text", "label"),
+  NavMenu: (c, r) => entries(c, r, "items", "text", "label"),
+  Snackbar: (c, r) => [...props(c, r, "text", "message"), ...props(c, r, "value", "actionLabel")],
+  AppBar: (c, r) => props(c, r, "text", "title", "subtitle"),
+  SplitPane: label,
+  ListItem: (c, r) => props(c, r, "text", "headline", "overline", "supportingText", "trailingText"),
+  ActionList: (c, r) => entries(c, r, "items", "text", "headline", "overline", "supportingText"),
+  SelectionList: (c, r) => entries(c, r, "options", "text", "label", "supportingText"),
+  ExpandableListItem: (c, r) => props(c, r, "text", "headline", "supportingText"),
+};
+
+export const m3eRules: Rules = { ...basicRules, ...m3eExtraRules };
+
 const isHttp = (url: string | undefined): url is string => url !== undefined && /^https?:\/\//i.test(url);
 
 // ---------------------------------------------------------------- derivation
@@ -139,10 +210,12 @@ const childRefs = (c: Component): Array<string | { componentId: string; path: st
     if (typeof ref === "string") out.push(ref);
     else if (isRecord(ref) && typeof ref.componentId === "string") out.push({ componentId: ref.componentId, path: String(ref.path ?? "") });
   };
-  for (const key of ["child", "trigger", "content"]) push(c[key]);
-  if (Array.isArray(c.children)) c.children.forEach(push);
-  else push(c.children);
-  if (Array.isArray(c.tabs)) c.tabs.forEach((t) => isRecord(t) && push(t.child));
+  for (const key of ["child", "trigger", "content", "start", "end", "startDrawer", "endDrawer", "leading"]) push(c[key]);
+  for (const key of ["children", "trailing"]) {
+    if (Array.isArray(c[key])) (c[key] as Json[]).forEach(push);
+    else push(c[key]);
+  }
+  for (const key of ["tabs", "items", "steps"]) if (Array.isArray(c[key])) (c[key] as Json[]).forEach((t) => isRecord(t) && push(t.child));
   return out;
 };
 
@@ -150,12 +223,17 @@ const childRefs = (c: Component): Array<string | { componentId: string; path: st
 export const deriveExpectations = (messages: readonly A2uiMessage[], rules: Rules = basicRules): Expectation[] => {
   const { components, data } = replay(messages);
   const absolute = (path: string, scope: string) => (path.startsWith("/") ? path : `${scope.replace(/\/$/, "")}/${path}`);
-  const resolver =
-    (scope: string): Resolve =>
-    (value) => {
-      const resolved = isRecord(value) && typeof value["@path"] === "string" ? lookup(data, absolute(value["@path"], scope)) : value;
-      return typeof resolved === "string" ? resolved : typeof resolved === "number" || typeof resolved === "boolean" ? String(resolved) : undefined;
-    };
+  const resolver = (scope: string): Resolve => {
+    const raw = (value: Json): Json =>
+      isRecord(value) && typeof value["@path"] === "string" ? lookup(data, absolute(value["@path"], scope)) : value;
+    return Object.assign(
+      (value: Json) => {
+        const resolved = raw(value);
+        return typeof resolved === "string" ? resolved : typeof resolved === "number" || typeof resolved === "boolean" ? String(resolved) : undefined;
+      },
+      { raw },
+    );
+  };
 
   const out: Expectation[] = [];
   const seen = new Set<string>();
@@ -206,8 +284,10 @@ const snapshot = (a2ui: A2ui, hostSelector: string): Promise<Snapshot> =>
       alts: all.filter((el) => el.tagName === "IMG").map((el) => norm(el.getAttribute("alt"))),
       srcs: all.filter((el) => /^(IMG|VIDEO|AUDIO)$/.test(el.tagName)).map((el) => (el as HTMLImageElement).src),
       values: all
-        .filter((el) => /^M3E-(TEXT-FIELD|TEXTAREA|NUMBER-FIELD)$/.test(el.tagName))
-        .map((el) => String((el as unknown as { value: unknown }).value ?? "")),
+        .filter((el) => /^M3E-(TEXT-FIELD|TEXTAREA|NUMBER-FIELD)$/.test(el.tagName) || (el.tagName === "INPUT" && el.getAttribute("role") === "searchbox"))
+        .map((el) => String((el as unknown as { value: unknown }).value ?? ""))
+        // A snackbar draws its action button in its shadow root; its `action` property is the label.
+        .concat(all.filter((el) => el.tagName === "M3E-SNACKBAR").map((el) => String((el as unknown as { action: unknown }).action ?? ""))),
       empty: Array.from(root.querySelectorAll(selector)).filter((h) => !hasContent(h)).map((h) => h.tagName.toLowerCase()),
     };
   }, hostSelector);

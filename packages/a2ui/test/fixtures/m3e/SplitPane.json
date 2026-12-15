@@ -1,0 +1,52 @@
+{
+  "name": "SplitPane",
+  "description": "A resizable split pane.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-SplitPane",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-SplitPane",
+        "components": [
+          {
+            "id": "root",
+            "component": "SplitPane",
+            "label": "Resize panes",
+            "value": {
+              "@path": "/split"
+            },
+            "start": "a",
+            "end": "b"
+          },
+          {
+            "id": "a",
+            "component": "Text",
+            "text": "Start pane"
+          },
+          {
+            "id": "b",
+            "component": "Text",
+            "text": "End pane"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-SplitPane",
+        "path": "/",
+        "value": {
+          "split": 50
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "Breadcrumb",
+  "description": "Breadcrumbs.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Breadcrumb",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Breadcrumb",
+        "components": [
+          {
+            "id": "root",
+            "component": "Breadcrumb",
+            "items": [
+              {
+                "label": "Home",
+                "action": {
+                  "event": {
+                    "name": "home"
+                  }
+                }
+              },
+              {
+                "label": "Library",
+                "action": {
+                  "event": {
+                    "name": "lib"
+                  }
+                }
+              },
+              {
+                "label": "Jazz"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

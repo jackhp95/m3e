@@ -1,0 +1,28 @@
+{
+  "name": "Image",
+  "description": "An image with a description.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Image",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Image",
+        "components": [
+          {
+            "id": "root",
+            "component": "Image",
+            "url": "https://example.test/pic.png",
+            "description": "A sample picture"
+          }
+        ]
+      }
+    }
+  ]
+}

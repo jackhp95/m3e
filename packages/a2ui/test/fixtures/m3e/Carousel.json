@@ -1,0 +1,46 @@
+{
+  "name": "Carousel",
+  "description": "A carousel.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Carousel",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Carousel",
+        "components": [
+          {
+            "id": "root",
+            "component": "Carousel",
+            "children": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "id": "a",
+            "component": "Text",
+            "text": "Photo one"
+          },
+          {
+            "id": "b",
+            "component": "Text",
+            "text": "Photo two"
+          },
+          {
+            "id": "c",
+            "component": "Text",
+            "text": "Photo three"
+          }
+        ]
+      }
+    }
+  ]
+}

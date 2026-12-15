@@ -1,0 +1,46 @@
+{
+  "name": "Tabs",
+  "description": "Tabs with panels.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Tabs",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Tabs",
+        "components": [
+          {
+            "id": "root",
+            "component": "Tabs",
+            "tabs": [
+              {
+                "title": "Overview",
+                "child": "p1"
+              },
+              {
+                "title": "Details",
+                "child": "p2"
+              }
+            ]
+          },
+          {
+            "id": "p1",
+            "component": "Text",
+            "text": "Overview panel"
+          },
+          {
+            "id": "p2",
+            "component": "Text",
+            "text": "Details panel"
+          }
+        ]
+      }
+    }
+  ]
+}

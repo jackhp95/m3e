@@ -1,107 +1,50 @@
-/** The full M3E catalog: every component the catalog document declares renders its element without errors. */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+/**
+ * The full M3E catalog (Gate A for catalog `https://jackhp95.github.io/m3e/a2ui/catalog.json`): one committed
+ * example surface per catalog component (test/fixtures/m3e/<Component>.json, same format as the official
+ * examples) renders in real Chromium with no console errors or unresolved components, with its root's
+ * M3E-backed element, and with every string the fixture's JSON describes (`m3eRules` in
+ * test/harness/expect-rendered.ts; tabs selected, modals opened).
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
-import { expect, test } from "./fixtures";
+import { expectRendered, m3eRules } from "../harness/expect-rendered";
+import { expect, test, type A2uiMessage } from "./fixtures";
+import { PACKAGE_ROOT } from "./paths";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const doc = JSON.parse(readFileSync(join(root, "catalog.json"), "utf8")) as { catalogId: string; components: Record<string, { allOf?: unknown[] }> };
+const FIXTURES = join(PACKAGE_ROOT, "test", "fixtures", "m3e");
+const doc = JSON.parse(readFileSync(join(PACKAGE_ROOT, "catalog.json"), "utf8")) as { catalogId: string; components: Record<string, unknown> };
 const tagFor = (name: string) => `m3e-a2ui-${name.replace(/[A-Z]/g, (c, i: number) => (i ? "-" : "") + c.toLowerCase())}`;
-const BASIC_NAMES = new Set([
-  "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
-]);
+const files = readdirSync(FIXTURES).filter((f) => f.endsWith(".json")).sort();
 
-const opts = [{ label: "One", value: "1" }, { label: "Two", value: "2" }];
-const nav = [{ label: "Home", icon: "home", value: "home" }, { label: "Search", icon: "search", value: "search" }];
-const act = { event: { name: "go" } };
-const leaf = (id: string) => ({ id, component: "Text", text: id });
+/** Basic components keep their M1 elements (see mapping.json); the others get `m3e-a2ui-<kebab>`. */
+const mapping = JSON.parse(readFileSync(join(PACKAGE_ROOT, "mapping.json"), "utf8")) as { components: Record<string, { element: string }> };
+const elementFor = (name: string) => mapping.components[name]?.element ?? tagFor(name);
 
-/** A minimal, valid instance of every new component. */
-const SAMPLES: Record<string, Record<string, unknown>> = {
-  Switch: { label: "S", value: false },
-  Select: { label: "S", value: "1", options: opts },
-  Combobox: { label: "S", value: "1", options: opts },
-  NumberField: { label: "S", value: 3 },
-  RadioGroup: { label: "S", value: "1", options: opts },
-  SegmentedButtons: { label: "S", value: ["1"], options: opts },
-  FilterChips: { label: "S", value: ["1"], options: opts },
-  InputChips: { label: "S", value: ["a"] },
-  SearchBar: { label: "S", value: "q" },
-  SearchView: { label: "S", value: "q", children: ["t1"] },
-  Seekbar: { label: "S", value: 2 },
-  Calendar: { value: "2026-12-15" },
-  FormField: { label: "S", child: "t1" },
-  IconButton: { label: "S", icon: "home", action: act },
-  Fab: { label: "S", icon: "add", action: act },
-  FabMenu: { label: "S", icon: "add", items: [{ label: "A", icon: "home", action: act }] },
-  ButtonGroup: { children: ["t1"] },
-  SplitButton: { label: "S", action: act, items: [{ label: "A", action: act }] },
-  Chip: { label: "S", action: act },
-  SuggestionChip: { label: "S", action: act },
-  ChipSet: { children: ["t1"] },
-  Menu: { trigger: "t1", items: [{ label: "A", action: act }] },
-  Tooltip: { child: "t1", text: "tip" },
-  RichTooltip: { child: "t1", text: "tip" },
-  Badge: { text: "3" },
-  Callout: { text: "hi" },
-  Skeleton: {},
-  LoadingIndicator: { label: "L" },
-  Progress: { label: "P", value: 0.4 },
-  Shape: { child: "t1" },
-  ThemeIcon: { color: "#6750a4" },
-  TextHighlight: { text: "hello", term: "ell" },
-  TextOverflow: { child: "t1" },
-  SlideShow: { children: ["t1"] },
-  SlideGroup: { children: ["t1"] },
-  Collapsible: { child: "t1", open: true },
-  Accordion: { items: [{ title: "T", child: "t1" }] },
-  Stepper: { steps: [{ label: "A", child: "t1" }, { label: "B", child: "t1" }] },
-  Toolbar: { children: ["t1"] },
-  AppBar: { title: "T" },
-  SplitPane: { start: "t1", end: "t1" },
-  Drawer: { child: "t1" },
-  ContentPane: { child: "t1" },
-  Carousel: { children: ["t1"] },
-  CarouselGrid: { children: ["t1"] },
-  SwipeReveal: { child: "t1" },
-  BottomSheet: { trigger: "t1", content: "t1" },
-  Snackbar: { message: "m", open: false },
-  NavBar: { items: nav, value: "home" },
-  NavRail: { items: nav, value: "home" },
-  NavMenu: { items: nav, value: "home" },
-  Breadcrumb: { items: [{ label: "A", action: act }, { label: "B" }] },
-  Toc: { items: [{ label: "A", href: "#a" }] },
-  Tree: { items: [{ label: "A", value: "a" }, { label: "B", value: "b", depth: 1 }], value: [] },
-  ListItem: { headline: "H" },
-  ActionList: { items: [{ headline: "H", action: act }] },
-  SelectionList: { options: opts, value: [] },
-  ExpandableListItem: { headline: "H", children: ["t1"] },
-  Paginator: { length: 50, pageIndex: 0 },
-};
-
-const added = Object.keys(doc.components).filter((n) => !BASIC_NAMES.has(n));
-
-test("the document has a sample for every new component", () => {
-  expect(Object.keys(SAMPLES).sort()).toEqual([...added].sort());
-});
-
-for (const name of added) {
-  test(`${name} renders <${tagFor(name)}> without errors`, async ({ a2ui }) => {
-    await a2ui.process([
-      {
-        version: "1.0",
-        createSurface: {
-          surfaceId: "s",
-          catalogId: doc.catalogId,
-          components: [{ id: "root", component: name, ...SAMPLES[name] }, leaf("t1")],
-          dataModel: {},
-        },
-      },
-    ]);
-    await a2ui.settled();
-    expect(await a2ui.renderedTags()).toContain(tagFor(name));
-    expect(a2ui.errors).toEqual([]);
-    expect(a2ui.warnings.filter((w) => /catalog|component/i.test(w))).toEqual([]);
+test.describe("m3e catalog examples", () => {
+  test("there is one fixture per catalog component", () => {
+    expect(files.map((f) => f.replace(/\.json$/, ""))).toEqual(Object.keys(doc.components).sort());
   });
-}
+
+  for (const file of files) {
+    const name = file.replace(/\.json$/, "");
+    test(`${name}`, async ({ a2ui }) => {
+      const { messages } = JSON.parse(readFileSync(join(FIXTURES, file), "utf8")) as { messages: A2uiMessage[] };
+      const create = messages[0]!.createSurface as { catalogId: string };
+      expect(create.catalogId).toBe(doc.catalogId);
+
+      await a2ui.process(messages);
+      await a2ui.settled();
+
+      await expect.poll(() => a2ui.renderedTags(), { message: `<${elementFor(name)}> rendered` }).toContain(elementFor(name));
+      const tags = await a2ui.renderedTags();
+      expect(tags.filter((t) => t.startsWith("a2ui-") && t !== "a2ui-surface"), "stock a2ui-* elements").toEqual([]);
+      await expectRendered(a2ui, messages, { rules: m3eRules });
+      expect(await a2ui.page.locator("a2ui-surface").allTextContents()).not.toContain("Error rendering surface");
+      expect(
+        a2ui.warnings.filter((w) => /not found|missing tagName|unresolved|unknown component/i.test(w)),
+        "unresolved-component warnings",
+      ).toEqual([]);
+    });
+  }
+});

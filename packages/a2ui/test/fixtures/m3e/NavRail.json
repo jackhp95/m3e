@@ -1,0 +1,56 @@
+{
+  "name": "NavRail",
+  "description": "A navigation rail.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-NavRail",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-NavRail",
+        "components": [
+          {
+            "id": "root",
+            "component": "NavRail",
+            "items": [
+              {
+                "label": "Home",
+                "icon": "home",
+                "value": "home"
+              },
+              {
+                "label": "Search",
+                "icon": "search",
+                "value": "search"
+              },
+              {
+                "label": "Library",
+                "icon": "library_music",
+                "value": "lib"
+              }
+            ],
+            "value": {
+              "@path": "/dest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-NavRail",
+        "path": "/",
+        "value": {
+          "dest": "search"
+        }
+      }
+    }
+  ]
+}

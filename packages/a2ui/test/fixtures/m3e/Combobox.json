@@ -1,0 +1,54 @@
+{
+  "name": "Combobox",
+  "description": "An autocomplete.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Combobox",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Combobox",
+        "components": [
+          {
+            "id": "root",
+            "component": "Combobox",
+            "label": "Search letters",
+            "options": [
+              {
+                "label": "Alpha",
+                "value": "a"
+              },
+              {
+                "label": "Beta",
+                "value": "b"
+              },
+              {
+                "label": "Gamma",
+                "value": "c"
+              }
+            ],
+            "value": {
+              "@path": "/v"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-Combobox",
+        "path": "/",
+        "value": {
+          "v": "a"
+        }
+      }
+    }
+  ]
+}

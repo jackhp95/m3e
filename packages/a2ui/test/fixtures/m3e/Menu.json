@@ -1,0 +1,68 @@
+{
+  "name": "Menu",
+  "description": "A menu opened from a trigger.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Menu",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Menu",
+        "components": [
+          {
+            "id": "root",
+            "component": "Menu",
+            "trigger": "t",
+            "items": [
+              {
+                "label": "Cut",
+                "action": {
+                  "event": {
+                    "name": "cut"
+                  }
+                }
+              },
+              {
+                "label": "Copy",
+                "action": {
+                  "event": {
+                    "name": "copy"
+                  }
+                }
+              },
+              {
+                "label": "Paste",
+                "action": {
+                  "event": {
+                    "name": "paste"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "t",
+            "component": "Button",
+            "child": "tl",
+            "action": {
+              "event": {
+                "name": "open"
+              }
+            }
+          },
+          {
+            "id": "tl",
+            "component": "Text",
+            "text": "Edit"
+          }
+        ]
+      }
+    }
+  ]
+}

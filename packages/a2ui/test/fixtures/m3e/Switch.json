@@ -1,0 +1,40 @@
+{
+  "name": "Switch",
+  "description": "An on/off switch.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Switch",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Switch",
+        "components": [
+          {
+            "id": "root",
+            "component": "Switch",
+            "label": "Notifications",
+            "value": {
+              "@path": "/on"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-Switch",
+        "path": "/",
+        "value": {
+          "on": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "SearchView",
+  "description": "A search view with suggestions.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-SearchView",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-SearchView",
+        "components": [
+          {
+            "id": "root",
+            "component": "SearchView",
+            "label": "Search places",
+            "value": {
+              "@path": "/q"
+            },
+            "open": true,
+            "children": [
+              "s1",
+              "s2"
+            ]
+          },
+          {
+            "id": "s1",
+            "component": "Text",
+            "text": "Suggestion one"
+          },
+          {
+            "id": "s2",
+            "component": "Text",
+            "text": "Suggestion two"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-SearchView",
+        "path": "/",
+        "value": {
+          "q": "par"
+        }
+      }
+    }
+  ]
+}

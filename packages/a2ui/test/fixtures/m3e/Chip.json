@@ -1,0 +1,33 @@
+{
+  "name": "Chip",
+  "description": "A chip.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Chip",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Chip",
+        "components": [
+          {
+            "id": "root",
+            "component": "Chip",
+            "label": "Assist",
+            "icon": "event",
+            "action": {
+              "event": {
+                "name": "assist"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

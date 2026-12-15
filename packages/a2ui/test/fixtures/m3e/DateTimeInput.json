@@ -1,0 +1,42 @@
+{
+  "name": "DateTimeInput",
+  "description": "A date and time input.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-DateTimeInput",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-DateTimeInput",
+        "components": [
+          {
+            "id": "root",
+            "component": "DateTimeInput",
+            "label": "Pick-up",
+            "enableDate": true,
+            "enableTime": true,
+            "value": {
+              "@path": "/when"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-DateTimeInput",
+        "path": "/",
+        "value": {
+          "when": "2026-12-15T10:30:00Z"
+        }
+      }
+    }
+  ]
+}

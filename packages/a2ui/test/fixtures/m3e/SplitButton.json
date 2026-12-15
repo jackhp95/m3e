@@ -1,0 +1,50 @@
+{
+  "name": "SplitButton",
+  "description": "A split button.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-SplitButton",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-SplitButton",
+        "components": [
+          {
+            "id": "root",
+            "component": "SplitButton",
+            "label": "Save",
+            "action": {
+              "event": {
+                "name": "save"
+              }
+            },
+            "items": [
+              {
+                "label": "Save as",
+                "action": {
+                  "event": {
+                    "name": "save_as"
+                  }
+                }
+              },
+              {
+                "label": "Save all",
+                "action": {
+                  "event": {
+                    "name": "save_all"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

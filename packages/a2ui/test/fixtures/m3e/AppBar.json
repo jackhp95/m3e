@@ -1,0 +1,54 @@
+{
+  "name": "AppBar",
+  "description": "An app bar.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-AppBar",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-AppBar",
+        "components": [
+          {
+            "id": "root",
+            "component": "AppBar",
+            "title": "Inbox",
+            "subtitle": "12 unread",
+            "leading": "back",
+            "trailing": [
+              "more"
+            ]
+          },
+          {
+            "id": "back",
+            "component": "IconButton",
+            "label": "Back",
+            "icon": "arrow_back",
+            "action": {
+              "event": {
+                "name": "back"
+              }
+            }
+          },
+          {
+            "id": "more",
+            "component": "IconButton",
+            "label": "More options",
+            "icon": "more_vert",
+            "action": {
+              "event": {
+                "name": "more"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

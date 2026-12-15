@@ -1,0 +1,56 @@
+{
+  "name": "Tree",
+  "description": "A tree.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Tree",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Tree",
+        "components": [
+          {
+            "id": "root",
+            "component": "Tree",
+            "items": [
+              {
+                "label": "Documents",
+                "value": "docs"
+              },
+              {
+                "label": "Reports",
+                "value": "reports",
+                "depth": 1
+              },
+              {
+                "label": "Photos",
+                "value": "photos"
+              }
+            ],
+            "value": {
+              "@path": "/sel"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-Tree",
+        "path": "/",
+        "value": {
+          "sel": [
+            "docs"
+          ]
+        }
+      }
+    }
+  ]
+}

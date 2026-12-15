@@ -1,0 +1,44 @@
+{
+  "name": "InputChips",
+  "description": "Input chips.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-InputChips",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-InputChips",
+        "components": [
+          {
+            "id": "root",
+            "component": "InputChips",
+            "label": "Tags",
+            "placeholder": "Add tag",
+            "value": {
+              "@path": "/v"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-InputChips",
+        "path": "/",
+        "value": {
+          "v": [
+            "red",
+            "green"
+          ]
+        }
+      }
+    }
+  ]
+}

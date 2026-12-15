@@ -1,0 +1,32 @@
+{
+  "name": "TextOverflow",
+  "description": "Overflowing text.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-TextOverflow",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-TextOverflow",
+        "components": [
+          {
+            "id": "root",
+            "component": "TextOverflow",
+            "child": "t"
+          },
+          {
+            "id": "t",
+            "component": "Text",
+            "text": "A long line of text that may be truncated by its container"
+          }
+        ]
+      }
+    }
+  ]
+}

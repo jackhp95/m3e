@@ -1,0 +1,51 @@
+{
+  "name": "Paginator",
+  "description": "A paginator.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Paginator",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Paginator",
+        "components": [
+          {
+            "id": "root",
+            "component": "Paginator",
+            "length": 95,
+            "pageIndex": {
+              "@path": "/page"
+            },
+            "pageSize": 10,
+            "action": {
+              "event": {
+                "name": "page",
+                "context": {
+                  "page": {
+                    "@path": "/page"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-Paginator",
+        "path": "/",
+        "value": {
+          "page": 0
+        }
+      }
+    }
+  ]
+}

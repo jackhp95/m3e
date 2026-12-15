@@ -1,0 +1,40 @@
+{
+  "name": "Drawer",
+  "description": "A drawer container.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Drawer",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Drawer",
+        "components": [
+          {
+            "id": "root",
+            "component": "Drawer",
+            "startOpen": true,
+            "startMode": "side",
+            "startDrawer": "side",
+            "child": "main"
+          },
+          {
+            "id": "side",
+            "component": "Text",
+            "text": "Drawer menu"
+          },
+          {
+            "id": "main",
+            "component": "Text",
+            "text": "Main content"
+          }
+        ]
+      }
+    }
+  ]
+}

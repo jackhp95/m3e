@@ -1,0 +1,45 @@
+{
+  "name": "Divider",
+  "description": "A divider between two lines.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Divider",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Divider",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "a",
+              "d",
+              "b"
+            ]
+          },
+          {
+            "id": "a",
+            "component": "Text",
+            "text": "Above"
+          },
+          {
+            "id": "d",
+            "component": "Divider"
+          },
+          {
+            "id": "b",
+            "component": "Text",
+            "text": "Below"
+          }
+        ]
+      }
+    }
+  ]
+}

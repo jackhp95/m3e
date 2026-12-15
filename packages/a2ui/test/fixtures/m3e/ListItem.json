@@ -1,0 +1,31 @@
+{
+  "name": "ListItem",
+  "description": "A list item.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-ListItem",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-ListItem",
+        "components": [
+          {
+            "id": "root",
+            "component": "ListItem",
+            "overline": "Today",
+            "headline": "Team standup",
+            "supportingText": "Room 4B",
+            "trailingText": "9:30",
+            "leadingIcon": "event"
+          }
+        ]
+      }
+    }
+  ]
+}

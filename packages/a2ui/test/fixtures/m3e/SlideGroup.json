@@ -1,0 +1,40 @@
+{
+  "name": "SlideGroup",
+  "description": "A group of sliding items.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-SlideGroup",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-SlideGroup",
+        "components": [
+          {
+            "id": "root",
+            "component": "SlideGroup",
+            "children": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "a",
+            "component": "Text",
+            "text": "Item A"
+          },
+          {
+            "id": "b",
+            "component": "Text",
+            "text": "Item B"
+          }
+        ]
+      }
+    }
+  ]
+}

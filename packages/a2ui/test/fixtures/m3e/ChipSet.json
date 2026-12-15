@@ -1,0 +1,50 @@
+{
+  "name": "ChipSet",
+  "description": "A set of chips.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-ChipSet",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-ChipSet",
+        "components": [
+          {
+            "id": "root",
+            "component": "ChipSet",
+            "children": [
+              "c1",
+              "c2"
+            ]
+          },
+          {
+            "id": "c1",
+            "component": "Chip",
+            "label": "Red",
+            "action": {
+              "event": {
+                "name": "red"
+              }
+            }
+          },
+          {
+            "id": "c2",
+            "component": "Chip",
+            "label": "Blue",
+            "action": {
+              "event": {
+                "name": "blue"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Skeleton",
+  "description": "A loading placeholder.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-Skeleton",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-Skeleton",
+        "components": [
+          {
+            "id": "root",
+            "component": "Skeleton",
+            "width": "200px",
+            "height": "24px"
+          }
+        ]
+      }
+    }
+  ]
+}

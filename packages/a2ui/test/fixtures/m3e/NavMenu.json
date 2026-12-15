@@ -1,0 +1,56 @@
+{
+  "name": "NavMenu",
+  "description": "A navigation menu.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-NavMenu",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-NavMenu",
+        "components": [
+          {
+            "id": "root",
+            "component": "NavMenu",
+            "items": [
+              {
+                "label": "Home",
+                "icon": "home",
+                "value": "home"
+              },
+              {
+                "label": "Search",
+                "icon": "search",
+                "value": "search"
+              },
+              {
+                "label": "Library",
+                "icon": "library_music",
+                "value": "lib"
+              }
+            ],
+            "value": {
+              "@path": "/dest"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-NavMenu",
+        "path": "/",
+        "value": {
+          "dest": "lib"
+        }
+      }
+    }
+  ]
+}

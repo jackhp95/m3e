@@ -1,0 +1,51 @@
+{
+  "name": "SearchBar",
+  "description": "A search bar.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-SearchBar",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-SearchBar",
+        "components": [
+          {
+            "id": "root",
+            "component": "SearchBar",
+            "label": "Search music",
+            "placeholder": "Artists, songs",
+            "value": {
+              "@path": "/q"
+            },
+            "action": {
+              "event": {
+                "name": "search",
+                "context": {
+                  "q": {
+                    "@path": "/q"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-SearchBar",
+        "path": "/",
+        "value": {
+          "q": "jazz"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "CheckBox",
+  "description": "A check box.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-CheckBox",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-CheckBox",
+        "components": [
+          {
+            "id": "root",
+            "component": "CheckBox",
+            "label": "Accept terms",
+            "value": {
+              "@path": "/ok"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "m3e-CheckBox",
+        "path": "/",
+        "value": {
+          "ok": false
+        }
+      }
+    }
+  ]
+}
