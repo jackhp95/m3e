@@ -36,7 +36,7 @@ test("an invalid document fails the same validation (the validator is real)", ()
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   ajv.addSchema(read(join(SPEC_DIR, "common_types.json")));
   const validate = ajv.compile(read(join(SPEC_DIR, "catalog_definition.json")));
-  const { catalogId: _omit, ...withoutId } = doc;
+  const withoutId = { ...doc, catalogId: undefined };
   assert.equal(validate(withoutId), false);
   assert.equal(validate({ ...doc, components: { Surface: doc.components.Switch } }), false);
 });

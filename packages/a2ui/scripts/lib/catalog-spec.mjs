@@ -14,7 +14,7 @@
 //
 // The nine components named in LANGUAGE_LIT keep Language-Lit's property names and types (decision 4);
 // test/unit/parity.test.mjs enforces it.
-import { ACT, ARR, B, BOOL, CH, CL, ENUM, INT, N, NUM, S, SL, STR } from "./schema-dsl.mjs";
+import { ACT, ARR, B, BOOL, CH, CL, ENUM, INT, N, S, SL, STR } from "./schema-dsl.mjs";
 
 export const LANGUAGE_LIT = ["Switch", "Select", "IconButton", "Chip", "ListItem", "Progress", "Carousel", "SegmentedButtons", "Tooltip"];
 

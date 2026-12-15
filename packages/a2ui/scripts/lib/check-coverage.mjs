@@ -28,7 +28,7 @@ export const checkCoverage = (coverage, tags) => {
     if (entry.tag) claim(entry.tag, `component ${name}`);
     for (const f of entry.folds) claim(f, `folded into ${name}`);
   }
-  for (const [tag, reason] of Object.entries(coverage.excluded)) {
+  for (const tag of Object.keys(coverage.excluded)) {
     claim(tag, "excluded");
   }
   /** @type {string[]} */
