@@ -22,9 +22,11 @@ import {
   type McpToolResultLike,
 } from "../transport/wire.js";
 import { mountSurfaces } from "../transport/mount.js";
+import { createErrorLoopGuard } from "./error-loop.js";
 import { toolCallFor, type McpActionMapping } from "./tools.js";
 
 export { A2UI_MCP_META_KEY };
+export { createErrorLoopGuard, isErrorMessage, type ErrorLoopGuard } from "./error-loop.js";
 export { RESERVED_TOOLS, toolCallFor, type McpActionMapping, type McpToolCall } from "./tools.js";
 
 /** The slice of `@modelcontextprotocol/ext-apps`' `App` this bridge needs. */
@@ -41,9 +43,10 @@ export interface McpAppBridgeOptions {
   readonly host?: Element;
   readonly actionMapping?: McpActionMapping;
   /**
-   * Name of the tool-input argument that carries A2UI messages (default `"a2ui"`). A tool whose
+   * Opt-in: name of a tool-input argument that carries A2UI messages. When set, a tool whose
    * `ui/notifications/tool-input` arguments include this key as a message list renders it, which
-   * lets a model-visible entry tool supply the UI directly.
+   * lets a model-visible entry tool supply the UI directly. Off by default: tool input is
+   * model-written and no A2UI spec defines this channel; the tool result is the standard one.
    */
   readonly toolInputKey?: string;
   /** Called with a note for each parse, processing or tool-call failure; nothing is ever thrown. */
@@ -66,7 +69,8 @@ const noop = () => undefined;
 export const bridgeMcpApp = (app: McpAppLike, options: McpAppBridgeOptions = {}): McpAppBridge => {
   const report = options.onError ?? noop;
   const catalogs = options.catalogs ?? [m3eBasicCatalog as unknown as Catalog<never>];
-  const inputKey = options.toolInputKey ?? "a2ui";
+  const inputKey = options.toolInputKey;
+  const errorLoop = createErrorLoopGuard();
 
   const feed = (messages: readonly A2uiWireMessage[]) => {
     if (messages.length === 0) return;
@@ -84,10 +88,13 @@ export const bridgeMcpApp = (app: McpAppLike, options: McpAppBridgeOptions = {})
     {
       unifiedOutbound: true,
       outboundListener: (message: unknown) => {
-        const call = toolCallFor(message as Record<string, unknown>, options.actionMapping);
+        const outbound = message as Record<string, unknown>;
+        const call = toolCallFor(outbound, options.actionMapping);
         if (!call) return report(`no MCP tool for outbound message: ${JSON.stringify(message)}`);
-        app.callServerTool({ name: call.name, arguments: { ...call.arguments } }).then(applyToolResult, (error: unknown) =>
-          report(`tools/call ${call.name} failed: ${String(error)}`),
+        if (!errorLoop.admit(outbound)) return report(`a2ui_error not sent (loop prevention): ${JSON.stringify(message)}`);
+        app.callServerTool({ name: call.name, arguments: { ...call.arguments } }).then(
+          (result) => errorLoop.settle(outbound, () => applyToolResult(result)),
+          (error: unknown) => errorLoop.settle(outbound, () => report(`tools/call ${call.name} failed: ${String(error)}`)),
         );
       },
     } as never,
@@ -96,6 +103,7 @@ export const bridgeMcpApp = (app: McpAppLike, options: McpAppBridgeOptions = {})
   const unmount = options.host ? mountSurfaces(processor, options.host) : noop;
   app.ontoolresult = ((params: McpToolResultLike) => applyToolResult(params)) as (params: never) => void;
   app.ontoolinput = ((params: { arguments?: Record<string, unknown> }) => {
+    if (inputKey === undefined) return;
     const carried = params.arguments?.[inputKey];
     if (carried === undefined) return;
     const { messages, errors } = messagesFromValue(carried, `tool input "${inputKey}"`);
