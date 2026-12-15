@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "plugins": []
+  },
+  "include": ["src/**/*.ts"]
+}
