@@ -9,6 +9,7 @@ import "@m3e/web/core";
 import "@m3e/web/theme";
 
 import { bind, icon, Part, partStyles, tagFor } from "./kit";
+import { cssLength } from "../internal/safe";
 
 const inline = [partStyles, css`:host { display: inline-block; }`];
 
@@ -44,7 +45,10 @@ export class M3eA2uiSkeleton extends Part {
 
   protected override render() {
     const p = this.p;
-    const size = [p.width ? `width:${p.width}` : "", p.height ? `height:${p.height}` : ""].filter(Boolean).join(";");
+    // Only plain CSS lengths reach the style attribute: an agent string must not inject declarations.
+    const width = cssLength(p.width);
+    const height = cssLength(p.height);
+    const size = [width ? `width:${width}` : "", height ? `height:${height}` : ""].filter(Boolean).join(";");
     return html`<m3e-skeleton ${bind(p, ["width", "height"])} style=${size || nothing} aria-hidden="true"></m3e-skeleton>`;
   }
 }

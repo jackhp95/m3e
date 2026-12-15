@@ -10,6 +10,7 @@ import "@m3e/web/tree";
 
 import { asArray, bind, icon, type Item, itemsOf, Part, partStyles, tagFor } from "./kit";
 import { controlStyles } from "../control";
+import { safeHref } from "../internal/safe";
 
 const el = (e: Event) => e.currentTarget as unknown as Record<string, unknown>;
 
@@ -110,7 +111,12 @@ export class M3eA2uiToc extends Part {
     return html`<m3e-toc ${bind(p, ["title"])}>
       ${p.title ? html`<span slot="title">${p.title}</span>` : nothing}
       ${itemsOf(p.items).map(
-        (item) => html`<m3e-toc-item style=${`padding-inline-start:${Math.max(0, (item.depth ?? 1) - 1)}rem`}><a href=${item.href}>${item.label}</a></m3e-toc-item>`,
+        (item) => {
+          const depth = Number(item.depth ?? 1);
+          const indent = Number.isFinite(depth) ? Math.min(6, Math.max(0, Math.trunc(depth) - 1)) : 0;
+          const href = safeHref(item.href);
+          return html`<m3e-toc-item style=${`padding-inline-start:${indent}rem`}>${href === undefined ? html`<span>${item.label}</span>` : html`<a href=${href}>${item.label}</a>`}</m3e-toc-item>`;
+        },
       )}
     </m3e-toc>`;
   }
