@@ -29,6 +29,7 @@ class BindProps extends Directive {
     super(info);
     if (info.type !== PartType.ELEMENT) throw new Error("bind() is an element directive");
   }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   render(_props: P, _skip?: readonly string[]) {
     return noChange;
   }
