@@ -298,6 +298,66 @@ for (const testCase of a11yCases) {
   });
 }
 
+/**
+ * The same accessibility cases against the M3E catalog (the Basic IDs are in it by identity, so the very same
+ * messages apply with the catalog id swapped), plus M3E-only equivalents: an IconButton's label and description
+ * reach the accessibility tree, and a live region is plumbed through an m3e component.
+ */
+const BASIC_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json";
+const M3E_ID = "https://jackhp95.github.io/m3e/a2ui/catalog.json";
+const m3eA11yCases: A11yCase[] = [
+  ...a11yCases.map((c) => JSON.parse(JSON.stringify(c).replaceAll(BASIC_ID, M3E_ID)) as A11yCase).map((c) => ({ ...c, name: `${c.name} (m3e catalog)` })),
+  {
+    name: "test_accessibility_m3e_components",
+    messages: [
+      {
+        version: "1.0",
+        createSurface: {
+          surfaceId: "a11y_surface",
+          catalogId: M3E_ID,
+          components: [
+            { id: "root", component: "Column", children: ["fav", "status", "level"] },
+            { id: "fav", component: "IconButton", icon: "favorite", label: "Like", action: { event: { name: "like" } }, "@accessibility": { label: "Like this post", description: "Adds the post to your favourites" } },
+            { id: "status", component: "Text", text: "Saved", "@accessibility": { live: "polite" } },
+            { id: "level", component: "Seekbar", label: "Volume", min: 0, max: 10, value: 3, "@accessibility": { description: "Playback volume" } },
+          ],
+        },
+      },
+    ],
+    assertions: {
+      axeCore: ["button-name", "aria-valid-attr-value"],
+      accessibilityTree: {
+        fav: { role: "button", label: "Like this post", description: "Adds the post to your favourites" },
+        status: { live: "polite" },
+        level: { role: "slider", label: "Volume", description: "Playback volume" },
+      },
+    },
+  },
+];
+
+for (const testCase of m3eA11yCases) {
+  test(`accessibility: ${testCase.name}`, async ({ a2ui }) => {
+    const { page } = a2ui;
+    await page.evaluate((s) => window.conformance.begin(s as never), { name: testCase.name, m3e: true });
+    const steps: A11yStep[] = testCase.steps ?? [{ messages: testCase.messages ?? [], assertions: testCase.assertions ?? {} }];
+    for (const step of steps) {
+      await page.evaluate(() => window.conformance.prepare());
+      await page.evaluate((m) => window.conformance.processMessages(m as never), step.messages as never);
+      await page.evaluate(() => window.conformance.settle());
+      if (step.assertions.accessibilityTree) await verifyAccessibility(page, step.assertions.accessibilityTree);
+      for (const rule of step.assertions.axeCore ?? []) {
+        if (rule === "button-name") {
+          for (const button of await page.getByRole("button").all()) await expect(button, "button-name").toHaveAccessibleName(/\S/);
+        }
+        if (rule === "aria-valid-attr-value") {
+          const values = await page.evaluate(() => Array.from(document.querySelectorAll("[aria-live]"), (el) => el.getAttribute("aria-live")));
+          for (const value of values) expect(["off", "polite", "assertive"], "aria-live value").toContain(value);
+        }
+      }
+    }
+  });
+}
+
 test("every NOT_APPLICABLE and DEVIATIONS entry names a real case and step", () => {
   const byName = new Map(cases.map((c) => [c.name, c]));
   for (const name of Object.keys(NOT_APPLICABLE)) expect(byName.has(name), `NOT_APPLICABLE ${name}`).toBe(true);

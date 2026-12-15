@@ -29,7 +29,7 @@ import {
 import { A2uiLitElement } from "@a2ui/web_core/universal";
 import { RendererToAgentMessageSchema } from "@a2ui/web_core/v1_0";
 
-import { m3eBasicCatalog } from "../../src/index";
+import { m3eBasicCatalog, m3eCatalog } from "../../src/index";
 import { assert } from "./assert";
 
 type Api = never;
@@ -89,6 +89,8 @@ export interface CaseSpec {
   protocolVersion?: string;
   strictMode?: boolean;
   catalogs?: SecondaryCatalogSpec[];
+  /** Run the case against the full M3E catalog instead of the M3E Basic catalog. */
+  m3e?: boolean;
 }
 
 interface Session {
@@ -126,8 +128,8 @@ const incrementCounter: FunctionImplementation = {
 } as unknown as FunctionImplementation;
 
 /** The catalog under test: the M3E Basic catalog plus the harness' `incrementCounter`. */
-const augmentedCatalog = (): Catalog<Api> => {
-  const base = m3eBasicCatalog as unknown as Catalog<Api>;
+const augmentedCatalog = (m3e = false): Catalog<Api> => {
+  const base = (m3e ? m3eCatalog : m3eBasicCatalog) as unknown as Catalog<Api>;
   return new Catalog<Api>(
     base.id,
     base.protocolVersion ?? "1.0",
@@ -520,7 +522,7 @@ const harness = {
     theme.setAttribute("color", "#6750a4");
     document.body.append(theme);
     const protocolVersion = spec.protocolVersion ?? "1.0";
-    const catalogs = [augmentedCatalog(), ...(spec.catalogs ?? []).map(secondaryCatalog)];
+    const catalogs = [augmentedCatalog(spec.m3e === true), ...(spec.catalogs ?? []).map(secondaryCatalog)];
     const validationConfig =
       spec.strictMode === true
         ? { allowOrphanComponents: false, allowDanglingReferences: false, allowMissingRoot: false, allowUnknownElements: false }
