@@ -28,8 +28,12 @@ export interface Component {
   readonly [prop: string]: Json;
 }
 
-/** Where in the DOM an expected string must show up. */
-export type Kind = "text" | "label" | "alt" | "src" | "value";
+/**
+ * Where in the DOM an expected string must show up. `member` is `name=value` for a property of an
+ * m3e element (see MEMBERS), for props that render as state rather than text (a progress value, a
+ * highlight term, a paginator's length, a skeleton's size).
+ */
+export type Kind = "text" | "label" | "alt" | "src" | "value" | "member";
 
 export interface Expectation {
   readonly kind: Kind;
@@ -146,6 +150,12 @@ const combine =
   (c: Component, r: Resolve) =>
     parts.flatMap((part) => part(c, r));
 const label = (c: Component, r: Resolve) => props(c, r, "label", "label");
+/** `member` expectations `name=value` for the given numeric/string props, when present. */
+const members = (c: Component, r: Resolve, ...names: string[]): readonly Expectation[] =>
+  names.flatMap((n) => {
+    const v = r.raw(c[n]);
+    return typeof v === "number" || (typeof v === "string" && v !== "") ? [{ kind: "member" as const, text: `${n}=${v}`, source: tag(c) }] : [];
+  });
 const optionLabels = (c: Component, r: Resolve) => entries(c, r, "options", "text", "label");
 
 /** The strings each m3e-catalog component (beyond the Basic ones) must show, derived from its props. */
@@ -178,8 +188,13 @@ export const m3eExtraRules: Rules = {
   Badge: (c, r) => props(c, r, "text", "text"),
   Callout: (c, r) => props(c, r, "text", "label", "text"),
   LoadingIndicator: label,
-  Progress: label,
-  TextHighlight: (c, r) => props(c, r, "text", "text"),
+  Progress: combine(label, (c, r) => members(c, r, "value", "max")),
+  TextHighlight: combine((c, r) => props(c, r, "text", "text"), (c, r) => members(c, r, "term")),
+  Skeleton: (c, r) => [
+    ...members(c, r, "width").map((e) => ({ ...e, text: `style.${e.text}` })),
+    ...members(c, r, "height").map((e) => ({ ...e, text: `style.${e.text}` })),
+  ],
+  Paginator: (c, r) => members(c, r, "length", "pageIndex", "pageSize"),
   Accordion: (c, r) => entries(c, r, "items", "text", "title"),
   Stepper: (c, r) => entries(c, r, "steps", "text", "label", "hint"),
   Breadcrumb: (c, r) => entries(c, r, "items", "text", "label"),
@@ -265,6 +280,8 @@ interface Snapshot {
   alts: string[];
   srcs: string[];
   values: string[];
+  /** `name=value` for every MEMBERS property of every m3e element. */
+  members: string[];
   /** Hosts that rendered nothing, as `<tag>`. */
   empty: string[];
 }
@@ -288,6 +305,16 @@ const snapshot = (a2ui: A2ui, hostSelector: string): Promise<Snapshot> =>
         .map((el) => String((el as unknown as { value: unknown }).value ?? ""))
         // A snackbar draws its action button in its shadow root; its `action` property is the label.
         .concat(all.filter((el) => el.tagName === "M3E-SNACKBAR").map((el) => String((el as unknown as { action: unknown }).action ?? ""))),
+      members: all
+        .filter((el) => el.tagName.startsWith("M3E-"))
+        .flatMap((el) => {
+          const m = el as unknown as Record<string, unknown> & HTMLElement;
+          const own = ["value", "max", "term", "length", "pageIndex", "pageSize"]
+            .filter((n) => n in m && (typeof m[n] === "number" || typeof m[n] === "string"))
+            .map((n) => `${n}=${String(m[n])}`);
+          const style = ["width", "height"].filter((n) => m.style?.[n as "width"]).map((n) => `style.${n}=${m.style[n as "width"]}`);
+          return [...own, ...style];
+        }),
       empty: Array.from(root.querySelectorAll(selector)).filter((h) => !hasContent(h)).map((h) => h.tagName.toLowerCase()),
     };
   }, hostSelector);
@@ -362,6 +389,7 @@ export const expectRendered = async (a2ui: A2ui, messages: readonly A2uiMessage[
     alt: (n) => pool((s) => s.alts).includes(n),
     src: (n) => pool((s) => s.srcs).includes(new URL(n).href),
     value: (n) => pool((s) => s.values).includes(n),
+    member: (n) => pool((s) => s.members).includes(n),
   };
   const normalised = (e: Expectation): string => e.text.replace(/\s+/g, " ").trim();
   const missing = expectations.filter((e) => !has[e.kind](normalised(e))).map((e) => `${e.source} ${e.kind} ${JSON.stringify(e.text)}`);
