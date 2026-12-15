@@ -1,0 +1,61 @@
+{
+  "name": "@m3e/a2ui",
+  "version": "2.14.1",
+  "description": "Renders A2UI surfaces with M3E Web Components",
+  "author": "matraic <matraic@yahoo.com>",
+  "license": "MIT",
+  "homepage": "https://matraic.github.io/m3e/#/getting-started/a2ui.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matraic/m3e.git"
+  },
+  "keywords": [
+    "material design",
+    "a2ui",
+    "agent-to-user interface",
+    "web components"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
+  "files": [
+    "dist",
+    "mapping.json"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "cem": "echo \"@m3e/a2ui: using @m3e/web manifest\"",
+    "lint": "eslint ./src ./test ./scripts && node scripts/check-mapping.mjs",
+    "test": "rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js && playwright test",
+    "test:unit": "rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js",
+    "fetch:official": "node scripts/fetch-official.mjs",
+    "clean": "rimraf dist test-results harness-dist playwright-report",
+    "clean:coverage": "rimraf coverage"
+  },
+  "dependencies": {
+    "@a2ui/lit": "0.17.1",
+    "@a2ui/markdown-it": "0.2.6",
+    "@a2ui/web_core": "0.18.0",
+    "zod": "3.25.76"
+  },
+  "peerDependencies": {
+    "@m3e/web": "^2.14.1",
+    "lit": "^3.3.0"
+  },
+  "devDependencies": {
+    "@m3e/web": "^2.14.1",
+    "@types/node": "^22.0.0",
+    "lit": "^3.3.0",
+    "yaml": "2.8.1"
+  }
+}

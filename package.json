@@ -3,7 +3,8 @@
     "packages/web",
     "packages/react",
     "packages/icons",
-    "packages/mcp"
+    "packages/mcp",
+    "packages/a2ui"
   ],
   "scripts": {
     "build": "npm run build --workspaces",
