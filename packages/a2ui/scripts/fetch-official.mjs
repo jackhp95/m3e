@@ -14,6 +14,9 @@ const FILES = [
   "LICENSE",
   "catalogs/basic/v1/examples/",
   "catalogs/basic/v1/catalog.json",
+  // The v1.0 catalog-definition schema (and its common types) the generated catalog document is validated against.
+  "specification/v1_0/json/catalog_definition.json",
+  "specification/v1_0/json/common_types.json",
   "conformance/core/adapter_conformance.yaml",
   "conformance/core/accessibility.yaml",
   "conformance/adapter/adapter_conformance_v0_9.yaml",

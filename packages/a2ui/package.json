@@ -57,6 +57,7 @@
     "test:unit": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs",
     "build:harness": "node scripts/require-web-built.mjs && rollup -c rollup.harness.config.js",
     "fetch:official": "node scripts/fetch-official.mjs",
+    "fetch:language-lit": "node scripts/fetch-language-lit.mjs",
     "clean": "rimraf dist test-results harness-dist playwright-report",
     "clean:coverage": "rimraf coverage",
     "build:mcp-app": "rollup -c rollup.mcp-app.config.js",
@@ -86,6 +87,7 @@
     "@modelcontextprotocol/server": "2.5.0",
     "@rollup/plugin-commonjs": "29.1.2",
     "@types/node": "^22.0.0",
+    "ajv": "^8.17.1",
     "lit": "^3.3.0",
     "yaml": "2.8.1"
   },
