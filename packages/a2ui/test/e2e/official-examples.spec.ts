@@ -1,11 +1,13 @@
 /**
  * Gate A: every official Basic-catalog example (vendored at a pinned upstream commit, see
  * test/fixtures/official/NOTICE.md) renders in real Chromium with no console errors, no unresolved
- * component, and only M3E-backed catalog elements.
+ * component, only M3E-backed catalog elements, and the content each example describes (every literal and
+ * `@path`-bound string, with tabs selected and modals opened; see `test/harness/expect-rendered.ts`).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { expectRendered } from "../harness/expect-rendered";
 import { expect, test, type A2uiMessage } from "./fixtures";
 import { MAPPING, OFFICIAL } from "./paths";
 
@@ -79,6 +81,7 @@ test.describe("official Basic catalog examples", () => {
       const catalogTags = tags.filter((t) => t.startsWith("m3e-a2ui-"));
       expect(catalogTags.filter((t) => !KNOWN_ELEMENTS.has(t)), "unknown catalog elements").toEqual([]);
       expect(tags.filter((t) => t.startsWith("a2ui-") && t !== "a2ui-surface"), "stock a2ui-* elements").toEqual([]);
+      await expectRendered(a2ui, messages);
       expect(await a2ui.page.locator("a2ui-surface").allTextContents()).not.toContain("Error rendering surface");
       expect(
         a2ui.warnings.filter((w) => /not found|missing tagName|unresolved|unknown component/i.test(w)),

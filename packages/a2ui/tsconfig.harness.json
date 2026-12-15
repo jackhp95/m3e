@@ -9,5 +9,6 @@
     "inlineSources": false,
     "noEmitOnError": true
   },
-  "include": ["src/**/*.ts", "test/harness/**/*.ts", "test/conformance/**/*.ts"]
+  "include": ["src/**/*.ts", "test/harness/**/*.ts", "test/conformance/**/*.ts"],
+  "exclude": ["test/harness/expect-rendered.ts"]
 }
