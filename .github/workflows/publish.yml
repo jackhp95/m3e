@@ -17,6 +17,10 @@ on:
         description: Publish @m3e/mcp
         type: boolean
         default: false
+      publish_a2ui:
+        description: Publish @m3e/a2ui
+        type: boolean
+        default: false
       publish_icons:
         description: Publish @m3e/icons
         type: boolean
@@ -35,7 +39,7 @@ jobs:
 
     steps:
       - name: Require a package selection
-        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_icons
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_web && !inputs.publish_react && !inputs.publish_mcp && !inputs.publish_a2ui && !inputs.publish_icons
         run: |
           echo "::error::Select at least one package to publish."
           exit 1
@@ -60,6 +64,9 @@ jobs:
       - name: Publish @m3e/mcp
         if: github.event_name == 'release' || inputs.publish_mcp
         run: npm publish --provenance --access public --workspace=@m3e/mcp
+      - name: Publish @m3e/a2ui
+        if: github.event_name == 'release' || inputs.publish_a2ui
+        run: npm publish --provenance --access public --workspace=@m3e/a2ui
       - name: Publish @m3e/icons
         if: github.event_name == 'release' || inputs.publish_icons
         run: npm publish --provenance --access public --workspace=@m3e/icons
