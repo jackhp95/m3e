@@ -117,7 +117,7 @@
           "tag": "m3e-date-field",
           "attributes": ["type", "label", "error", "error-text"],
           "properties": ["value", "minDate", "maxDate"],
-          "events": ["change"]
+          "events": ["input", "change"]
         }
       ],
       "nativeEvents": ["focusout"]

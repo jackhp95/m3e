@@ -209,3 +209,101 @@ test.describe("ChoicePicker", () => {
     await expectAction(a2ui, { name: "submit", surfaceId: "filter", sourceComponentId: "submit", context: { colour: ["green"] } });
   });
 });
+
+test.describe("Slider", () => {
+  test("keyboard input moves the thumb, writes the data model and shows the value", async ({ a2ui }) => {
+    await a2ui.process(
+      createSurface(
+        "sl",
+        [
+          { id: "root", component: "Column", children: ["vol", "submit"] },
+          { id: "vol", component: "Slider", label: "Volume", min: 0, max: 100, steps: 10, value: { "@path": "/vol" } },
+          ...submit({ vol: { "@path": "/vol" } }),
+        ],
+        { vol: 30 },
+      ),
+    );
+    await a2ui.settled();
+    const thumb = a2ui.page.getByRole("slider", { name: "Volume" });
+    await thumb.focus();
+    await a2ui.page.keyboard.press("ArrowRight");
+    await expect.poll(() => a2ui.dataModel("sl")).toEqual({ vol: 40 });
+    await a2ui.page.keyboard.press("ArrowRight");
+    await a2ui.page.keyboard.press("ArrowRight");
+    await expect.poll(() => a2ui.dataModel("sl")).toEqual({ vol: 60 });
+    await expect(a2ui.page.locator("m3e-a2ui-slider .value")).toHaveText("60");
+    await a2ui.page.keyboard.press("End");
+    await expect.poll(() => a2ui.dataModel("sl")).toEqual({ vol: 100 });
+    await a2ui.page.keyboard.press("Home");
+    await expect.poll(() => a2ui.dataModel("sl")).toEqual({ vol: 0 });
+    await a2ui.process([{ version: "1.0", updateDataModel: { surfaceId: "sl", path: "/vol", value: 70 } }]);
+    await expect(a2ui.page.locator("m3e-a2ui-slider .value")).toHaveText("70");
+    await a2ui.clearOutbound();
+    await a2ui.page.getByRole("button", { name: "Submit" }).click();
+    await expectAction(a2ui, { name: "submit", surfaceId: "sl", sourceComponentId: "submit", context: { vol: 70 } });
+  });
+});
+
+test.describe("DateTimeInput", () => {
+  // The user's local time zone is the contract: pin it so the expected offsets are exact.
+  test.use({ timezoneId: "America/Denver", locale: "en-US" });
+
+  const surface = (extra: Record<string, unknown>, data: Record<string, unknown>, id: string) =>
+    createSurface(
+      id,
+      [
+        { id: "root", component: "Column", children: ["when", "submit"] },
+        { id: "when", component: "DateTimeInput", label: "When", value: { "@path": "/when" }, ...extra },
+        ...submit({ when: { "@path": "/when" } }),
+      ],
+      data,
+    );
+
+  const segment = (a2ui: { page: import("@playwright/test").Page }, name: string) => a2ui.page.getByRole("spinbutton", { name, exact: true });
+
+  test("date: typed segments become YYYY-MM-DD", async ({ a2ui }) => {
+    await a2ui.process(surface({ enableDate: true }, { when: "2026-12-15" }, "date"));
+    await a2ui.settled();
+    await expect(segment(a2ui, "Month")).toHaveText("12");
+    await segment(a2ui, "Month").click();
+    await a2ui.page.keyboard.type("01");
+    await segment(a2ui, "Day").click();
+    await a2ui.page.keyboard.type("20");
+    await segment(a2ui, "Year").click();
+    await a2ui.page.keyboard.type("2027");
+    await expect.poll(() => a2ui.dataModel("date")).toEqual({ when: "2027-01-20" });
+    await a2ui.clearOutbound();
+    await a2ui.page.getByRole("button", { name: "Submit" }).click();
+    await expectAction(a2ui, { name: "submit", surfaceId: "date", sourceComponentId: "submit", context: { when: "2027-01-20" } });
+  });
+
+  test("time: typed segments become HH:mm", async ({ a2ui }) => {
+    await a2ui.process(surface({ enableDate: false, enableTime: true }, { when: "09:30" }, "time"));
+    await a2ui.settled();
+    await expect(segment(a2ui, "Hour")).toHaveText("09");
+    await segment(a2ui, "Hour").click();
+    await a2ui.page.keyboard.type("0745");
+    await expect.poll(() => a2ui.dataModel("time")).toEqual({ when: "07:45" });
+    await a2ui.clearOutbound();
+    await a2ui.page.getByRole("button", { name: "Submit" }).click();
+    await expectAction(a2ui, { name: "submit", surfaceId: "time", sourceComponentId: "submit", context: { when: "07:45" } });
+  });
+
+  test("datetime: typed segments become an ISO instant with the local offset", async ({ a2ui }) => {
+    // An incoming value in another zone is shown in the user's zone (09:30 Denver = 16:30Z).
+    await a2ui.process(surface({ enableDate: true, enableTime: true }, { when: "2026-12-15T16:30:00Z" }, "dt"));
+    await a2ui.settled();
+    await expect(segment(a2ui, "Hour")).toHaveText("09");
+    await segment(a2ui, "Month").click();
+    await a2ui.page.keyboard.type("07");
+    await segment(a2ui, "Day").click();
+    await a2ui.page.keyboard.type("04");
+    await segment(a2ui, "Year").click();
+    await a2ui.page.keyboard.type("2026");
+    // July is daylight time: the offset is -06:00, not the -07:00 of December.
+    await expect.poll(() => a2ui.dataModel("dt")).toEqual({ when: "2026-07-04T09:30:00-06:00" });
+    await a2ui.clearOutbound();
+    await a2ui.page.getByRole("button", { name: "Submit" }).click();
+    await expectAction(a2ui, { name: "submit", surfaceId: "dt", sourceComponentId: "submit", context: { when: "2026-07-04T09:30:00-06:00" } });
+  });
+});

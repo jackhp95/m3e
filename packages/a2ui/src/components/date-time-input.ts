@@ -1,4 +1,5 @@
 import { css, html, nothing } from "lit";
+import { live } from "lit/directives/live.js";
 import { DateTimeInputApi } from "@a2ui/web_core/catalogs/basic/v1";
 import "@m3e/web/date-field";
 
@@ -20,6 +21,18 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
   static readonly tagName = "m3e-a2ui-date-time-input";
   static override styles = [controlStyles, css`:host m3e-date-field { width: 100%; }`];
 
+  /** The last ISO text and the `Date` it stands for, so an unchanged value is never re-assigned to the field. */
+  private lastIso: string | undefined;
+  private lastDate: Date | null = null;
+
+  private dateFor(iso: string | undefined): Date | null {
+    if (iso !== this.lastIso) {
+      this.lastIso = iso;
+      this.lastDate = parseIso(iso);
+    }
+    return this.lastDate;
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
@@ -27,7 +40,16 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
     const error = this.visibleErrors(props);
     const min = parseIso(typeof props.min === "string" ? props.min : undefined);
     const max = parseIso(typeof props.max === "string" ? props.max : undefined);
-    const current = parseIso(typeof props.value === "string" ? props.value : undefined);
+    const current = this.dateFor(typeof props.value === "string" ? props.value : undefined);
+    const write = (e: Event, onlyComplete: boolean) => {
+      this.touch();
+      const value = (e.currentTarget as DateField).value;
+      if (onlyComplete && !value) return; // a half-edited field is not a value yet
+      const iso = value ? formatIso(value, kind) : "";
+      this.lastIso = iso;
+      this.lastDate = value;
+      props.setValue?.(iso);
+    };
     return html`<m3e-date-field
       type=${fieldType(kind)}
       label=${props.label ?? ""}
@@ -35,12 +57,9 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
       error-text=${error ?? ""}
       .minDate=${kind.enableDate ? min : null}
       .maxDate=${kind.enableDate ? max : null}
-      .value=${current}
-      @change=${(e: Event) => {
-        this.touch();
-        const value = (e.currentTarget as DateField).value;
-        props.setValue?.(value ? formatIso(value, kind) : "");
-      }}
+      .value=${live(current)}
+      @input=${(e: Event) => write(e, true)}
+      @change=${(e: Event) => write(e, false)}
       @focusout=${this.touch}
     ></m3e-date-field>`;
   }
