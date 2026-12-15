@@ -5,6 +5,7 @@
 //   Basic components   <- the A2UI Basic catalog document, by identity
 //
 // `generateCatalog` is pure: the same inputs always give the same document, key order included.
+import { BASIC_USAGE } from "./catalog-spec.mjs";
 import { compile } from "./schema-dsl.mjs";
 
 export const CATALOG_ID = "https://jackhp95.github.io/m3e/a2ui/catalog.json";
@@ -81,15 +82,16 @@ const componentDefinition = (name, spec, cem) => {
 };
 
 /** The Markdown prompt text for the model: shared rules, then one line per component. */
-export const buildInstructions = (coverage, spec, cemByTag, basicDoc) => {
+export const buildInstructions = (coverage, spec, cemByTag) => {
   const lines = Object.entries(coverage.components).map(([name, entry]) => {
     if (entry.basic) {
-      const basic = oneLine(basicDoc.components[name].description ?? "");
-      return `- **${name}**${entry.tag ? ` (\`${entry.tag}\`)` : ""}: ${basic ? `${firstSentence(basic)} ` : ""}Basic-catalog component, same properties as in the Basic catalog.`.replace(/ +$/, "");
+      const usage = BASIC_USAGE[name];
+      if (!usage) throw new Error(`${name}: Basic component without a BASIC_USAGE hint`);
+      return `- **${name}**: ${usage} (Basic catalog properties.)`;
     }
     const s = spec[name];
     const cem = cemByTag.get(entry.tag);
-    return `- **${name}** (\`${entry.tag}\`): ${s.description ?? firstSentence(cem.description)} ${s.usage}`.replace(/ +$/, "");
+    return `- **${name}**: ${s.description ?? firstSentence(cem.description)} ${s.usage}`.replace(/ +$/, "");
   });
   return [
     "Material 3 Expressive components drawn with @m3e/web. It includes the 18 Basic-catalog components (Text, Image, Icon, Video, AudioPlayer, Row, Column, List, Card, Tabs, Modal, Divider, Button, TextField, CheckBox, ChoicePicker, Slider, DateTimeInput) with their Basic properties, so this catalog is enough on its own.",
@@ -143,7 +145,7 @@ export const generateCatalog = ({ cem, spec, coverage, basicDoc }) => {
     title: "M3E A2UI Catalog",
     description: "Material 3 Expressive components for A2UI, drawn with @m3e/web, including the 18 Basic components.",
     catalogId: CATALOG_ID,
-    instructions: buildInstructions(coverage, spec, cemByTag, basicDoc),
+    instructions: buildInstructions(coverage, spec, cemByTag),
     components,
     functions: basicDoc.functions,
     $defs: {

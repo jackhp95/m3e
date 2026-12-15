@@ -33,6 +33,28 @@ const NAV_ITEMS = ARR(
   1,
 );
 
+/** Model-facing usage hints for the 18 Basic components this catalog includes by identity. */
+export const BASIC_USAGE = {
+  Text: "Body or caption text; Markdown headings (`#`..`######`) become Material headings. Never use it for validation messages.",
+  Image: "A picture from a URL with a `description` as its alt text; `variant` sets the size role (icon, avatar, feature, header).",
+  Icon: "A Material Symbols glyph next to text; for a clickable icon use IconButton.",
+  Video: "A video player for a URL, with an optional poster.",
+  AudioPlayer: "An audio player for a URL, with a description.",
+  Row: "Lays children out horizontally; give children `weight` to share space.",
+  Column: "Lays children out vertically; the usual root of a form or screen.",
+  List: "A vertical (or horizontal) run of arbitrary children, including a data template for repeated rows; for rich rows use ListItem children.",
+  Card: "Groups one child (wrap several in a Column) on a raised surface.",
+  Tabs: "Switches between peer views; each tab has a title and one child.",
+  Modal: "A dialog opened by its `trigger` child; put the dialog body in `content`.",
+  Divider: "A thin rule between groups; `axis: vertical` inside a Row.",
+  Button: "A labelled action: `primary` for the main action of a screen, `borderless` for low emphasis; failing `@checks` disable it.",
+  TextField: "Single- or multi-line text, number or password input bound to `value`.",
+  CheckBox: "A boolean choice confirmed later by a submit; for an immediate setting use Switch.",
+  ChoicePicker: "Pick one or several of a few `options` (radio/checkbox or chips); `filterable` for long lists.",
+  Slider: "Pick a number in a range by dragging.",
+  DateTimeInput: "A date, time or date-time field with a picker; values are ISO 8601 in the user's local time zone.",
+};
+
 export const SPEC = {
   // ── Inputs ────────────────────────────────────────────────────────────────────────────────────
   Switch: {
@@ -389,7 +411,7 @@ export const SPEC = {
   // ── Containers and layout ─────────────────────────────────────────────────────────────────────
   SlideShow: {
     tag: "m3e-slide",
-    include: [],
+    include: ["selectedIndex"],
     props: { children: CL("The items to cycle through.") },
     required: ["children"],
     description: "A carousel-like container used to horizontally cycle through items.",
@@ -475,6 +497,14 @@ export const SPEC = {
     required: ["child"],
     description: "A container for one or two sliding drawers beside the main content.",
     usage: "Use for navigation or details that slide in beside the main content.",
+  },
+  ScrollContainer: {
+    tag: "m3e-scroll-container",
+    include: ["dividers", "thin"],
+    props: { child: CH("The content to scroll.") },
+    required: ["child"],
+    description: "A vertically scrolling region that shows dividers when its content is scrolled.",
+    usage: "Use to bound a long list or text to the available height while the rest of the surface stays put; prefer letting the page scroll when nothing else needs to stay visible.",
   },
   ContentPane: {
     tag: "m3e-content-pane",

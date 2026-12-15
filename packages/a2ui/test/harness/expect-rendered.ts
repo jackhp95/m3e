@@ -195,6 +195,7 @@ export const m3eExtraRules: Rules = {
     ...members(c, r, "height").map((e) => ({ ...e, text: `style.${e.text}` })),
   ],
   Paginator: (c, r) => members(c, r, "length", "pageIndex", "pageSize"),
+  SlideShow: (c, r) => members(c, r, "selectedIndex"),
   Accordion: (c, r) => entries(c, r, "items", "text", "title"),
   Stepper: (c, r) => entries(c, r, "steps", "text", "label", "hint"),
   Breadcrumb: (c, r) => entries(c, r, "items", "text", "label"),
@@ -309,7 +310,7 @@ const snapshot = (a2ui: A2ui, hostSelector: string): Promise<Snapshot> =>
         .filter((el) => el.tagName.startsWith("M3E-"))
         .flatMap((el) => {
           const m = el as unknown as Record<string, unknown> & HTMLElement;
-          const own = ["value", "max", "term", "length", "pageIndex", "pageSize"]
+          const own = ["value", "max", "term", "length", "pageIndex", "pageSize", "selectedIndex"]
             .filter((n) => n in m && (typeof m[n] === "number" || typeof m[n] === "string"))
             .map((n) => `${n}=${String(m[n])}`);
           const style = ["width", "height"].filter((n) => m.style?.[n as "width"]).map((n) => `style.${n}=${m.style[n as "width"]}`);

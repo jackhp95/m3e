@@ -37,7 +37,7 @@ Bundlers must handle CommonJS: `@a2ui/web_core` depends on `validate-color`, whi
 
 ## The M3E catalog
 
-`m3eCatalog` is the **exhaustive** catalog: one component per thing a user sees in `@m3e/web`, 77 in all. It has its own id and sits beside Basic; a surface can mix the two with `@catalogId`.
+`m3eCatalog` is the **exhaustive** catalog: one component per thing a user sees in `@m3e/web`, 78 in all. It has its own id and sits beside Basic; a surface can mix the two with `@catalogId`.
 
 | | |
 |---|---|
@@ -68,7 +68,7 @@ The document, its schemas and its `instructions` are **generated** from the `@m3
 
 [`coverage.json`](./coverage.json) puts every tag of the manifest in exactly one place, and `scripts/check-coverage.mjs` (in `npm run lint`) fails on none, more than one, or an unknown name.
 
-**72 tags are the primary element of a component, 60 are folded into a parent, 22 are excluded = 154.** 77 components: 72 backed by a primary tag, plus Video, AudioPlayer, Row, Column and ChoicePicker, which draw no single m3e element.
+**73 tags are the primary element of a component, 60 are folded into a parent, 21 are excluded = 154.** 78 components: 73 backed by a primary tag, plus Video, AudioPlayer, Row, Column and ChoicePicker, which draw no single m3e element.
 
 Folded into their parent (child-only elements, triggers, actions and toggles):
 
@@ -105,13 +105,12 @@ Folded into their parent (child-only elements, triggers, actions and toggles):
 | SelectionList | `m3e-list-option` |
 | Carousel | `m3e-carousel-item`, `m3e-carousel-item-action` |
 
-Excluded (22), each with its reason in `coverage.json`:
+Excluded (21), each with its reason in `coverage.json`:
 
 | Tag | Why |
 |---|---|
 | `m3e-elevation`, `m3e-focus-ring`, `m3e-ripple`, `m3e-state-layer`, `m3e-selection-indicator`, `m3e-focus-trap` | Non-visual primitives that m3e elements draw or apply internally; A2UI has no such concept. |
 | `m3e-pseudo-checkbox`, `m3e-pseudo-radio` | Presentation-only glyphs inside lists, menus and trees; not interactive controls. |
-| `m3e-scroll-container` | Layout helper; Column and List already scroll. |
 | `m3e-floating-panel` | Internal popup surface of menus, selects and comboboxes. |
 | `m3e-autofill`, `m3e-textarea-autosize` | Helpers for native inputs; agents never author native inputs (TextField's `longText` autosizes already). |
 | `m3e-tap-gesture`, `m3e-pan-gesture`, `m3e-swipe-gesture`, `m3e-long-press-gesture`, `m3e-repeat-gesture`, `m3e-rotate-gesture`, `m3e-scale-gesture`, `m3e-sequence-gesture` | Non-visual gesture recognisers; A2UI actions bind to components, not raw input (SwipeReveal covers the swipe). |
@@ -244,12 +243,12 @@ npm run fetch:official -w @m3e/a2ui   # re-fetch the vendored official fixtures 
 - `test/fixtures/official/` holds, unmodified, the 43 official Basic examples and the conformance YAML from [a2ui-project/a2ui](https://github.com/a2ui-project/a2ui) at the commit pinned in `scripts/fetch-official.mjs` (Apache-2.0, see `NOTICE.md`).
 - Every example renders with zero console errors and every rendered component is M3E-backed (`test/e2e/official-examples.spec.ts`).
 - `test/e2e/inputs.spec.ts` and `containers.spec.ts` drive each input component with real user input and assert the data model and the exact outbound `action`.
-- `test/fixtures/m3e/` holds one example surface per M3E-catalog component (77, same format as the official examples). `test/e2e/m3e-catalog.spec.ts` renders each and asserts, through the content rules in `test/harness/expect-rendered.ts`, that every string the fixture describes is on screen. `test/e2e/m3e-inputs.spec.ts`, `m3e-actions.spec.ts` and `m3e-mixed-catalogs.spec.ts` drive the new components with real input and assert the data model and the exact outbound `action`, including a surface that mixes Basic and M3E components.
+- `test/fixtures/m3e/` holds one example surface per M3E-catalog component (78, same format as the official examples). `test/e2e/m3e-catalog.spec.ts` renders each and asserts, through the content rules in `test/harness/expect-rendered.ts`, that every string the fixture describes is on screen. `test/e2e/m3e-inputs.spec.ts`, `m3e-actions.spec.ts` and `m3e-mixed-catalogs.spec.ts` drive the new components with real input and assert the data model and the exact outbound `action`, including a surface that mixes Basic and M3E components.
 - `test/e2e/conformance.spec.ts` runs `adapter_conformance.yaml` and `accessibility.yaml` against this catalog in Chromium. The in-page verifier (`test/conformance/page.ts`) is ported from upstream's Lit adapter harness; clicks and typing are real Playwright input. Deviations and not-applicable clauses are listed with reasons at the top of that file.
 
 ### Accessibility, theming and visuals
 
-- `test/e2e/a11y-axe.spec.ts`: `@axe-core/playwright` (WCAG 2.0/2.1/2.2 A and AA plus best-practice rules) finds no serious or critical violation on any example surface (the 43 official, the 77 M3E fixtures, the mixed-catalog surface) under `<m3e-theme>`, in light and in dark, with tabs selected and modals opened. Two exceptions exist, each limited to a selector and explained in the spec: `label-content-name-mismatch` on `m3e-icon-button, m3e-fab` (the visible "text" is an icon-font ligature) and `aria-required-children` on `m3e-carousel, m3e-carousel-grid` (an `@m3e/web` role=grid without rows).
+- `test/e2e/a11y-axe.spec.ts`: `@axe-core/playwright` (WCAG 2.0/2.1/2.2 A and AA plus best-practice rules) finds no serious or critical violation on any example surface (the 43 official, the 78 M3E fixtures, the mixed-catalog surface) under `<m3e-theme>`, in light and in dark, with tabs selected and modals opened. Two exceptions exist, each limited to a selector and explained in the spec: `label-content-name-mismatch` on `m3e-icon-button, m3e-fab` (the visible "text" is an icon-font ligature) and `aria-required-children` on `m3e-carousel, m3e-carousel-grid` (an `@m3e/web` role=grid without rows).
 - `test/e2e/a11y-keyboard.spec.ts`: Modal, Tabs, every ChoicePicker style, DateTimeInput, Select, Menu, SplitButton and FabMenu are operated with the keyboard alone, asserting the data model and the outbound action.
 - `test/e2e/a11y-motion.spec.ts`: under `prefers-reduced-motion: reduce` nothing is animating on any example surface.
 - `test/e2e/a11y-theme.spec.ts` and `test/unit/no-stock-vars.test.mjs`: no stock `--a2ui-*` variable is used in source or in any rendered stylesheet, inline style or computed style; the scheme changes the resolved colours.

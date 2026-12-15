@@ -193,6 +193,17 @@ export class M3eA2uiDrawer extends Part {
   }
 }
 
+/** `ScrollContainer`: `m3e-scroll-container`, a bounded vertical scroll region with scroll dividers. */
+export class M3eA2uiScrollContainer extends Part {
+  static readonly tagName = tagFor("ScrollContainer");
+  static override primary = "m3e-scroll-container";
+  static override styles = [partStyles, css`:host { display: block; min-height: 0; } m3e-scroll-container { max-height: 100%; }`];
+
+  protected override render() {
+    return html`<m3e-scroll-container ${bind(this.p)}>${this.kid(this.p.child)}</m3e-scroll-container>`;
+  }
+}
+
 /** `ContentPane`: `m3e-content-pane`. */
 export class M3eA2uiContentPane extends Part {
   static readonly tagName = tagFor("ContentPane");
@@ -304,6 +315,7 @@ export const containerElements = {
   AppBar: M3eA2uiAppBar,
   SplitPane: M3eA2uiSplitPane,
   Drawer: M3eA2uiDrawer,
+  ScrollContainer: M3eA2uiScrollContainer,
   ContentPane: M3eA2uiContentPane,
   Carousel: M3eA2uiCarousel,
   CarouselGrid: M3eA2uiCarouselGrid,

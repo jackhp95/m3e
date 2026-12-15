@@ -21,7 +21,8 @@
             "children": [
               "a",
               "b"
-            ]
+            ],
+            "selectedIndex": 1
           },
           {
             "id": "a",

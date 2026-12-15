@@ -381,6 +381,10 @@
       "tag": "m3e-swipe-reveal",
       "folds": []
     },
+    "ScrollContainer": {
+      "tag": "m3e-scroll-container",
+      "folds": []
+    },
     "ContentPane": {
       "tag": "m3e-content-pane",
       "folds": []
@@ -425,7 +429,6 @@
     "m3e-pseudo-checkbox": "Presentation-only checkbox glyph used inside lists, menus and trees; not an interactive control.",
     "m3e-pseudo-radio": "Presentation-only radio glyph used inside lists and menus; not an interactive control.",
     "m3e-ripple": "Non-visual press-feedback primitive that m3e elements draw internally.",
-    "m3e-scroll-container": "Layout helper that adds scroll dividers; Column and List already scroll, so it has no A2UI meaning of its own.",
     "m3e-state-layer": "Non-visual hover/focus/press overlay that m3e elements draw internally.",
     "m3e-selection-indicator": "Non-visual selection overlay that m3e elements draw internally.",
     "m3e-focus-trap": "Non-visual focus management that dialogs and sheets apply themselves.",

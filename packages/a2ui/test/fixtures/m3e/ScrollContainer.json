@@ -1,0 +1,82 @@
+{
+  "name": "ScrollContainer",
+  "description": "A scrolling region with dividers.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "m3e-ScrollContainer",
+        "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "m3e-ScrollContainer",
+        "components": [
+          {
+            "id": "root",
+            "component": "ScrollContainer",
+            "thin": true,
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6",
+              "t7",
+              "t8"
+            ]
+          },
+          {
+            "id": "t1",
+            "component": "Text",
+            "text": "Line 1 of the scrolling region"
+          },
+          {
+            "id": "t2",
+            "component": "Text",
+            "text": "Line 2 of the scrolling region"
+          },
+          {
+            "id": "t3",
+            "component": "Text",
+            "text": "Line 3 of the scrolling region"
+          },
+          {
+            "id": "t4",
+            "component": "Text",
+            "text": "Line 4 of the scrolling region"
+          },
+          {
+            "id": "t5",
+            "component": "Text",
+            "text": "Line 5 of the scrolling region"
+          },
+          {
+            "id": "t6",
+            "component": "Text",
+            "text": "Line 6 of the scrolling region"
+          },
+          {
+            "id": "t7",
+            "component": "Text",
+            "text": "Line 7 of the scrolling region"
+          },
+          {
+            "id": "t8",
+            "component": "Text",
+            "text": "Line 8 of the scrolling region"
+          }
+        ]
+      }
+    }
+  ]
+}

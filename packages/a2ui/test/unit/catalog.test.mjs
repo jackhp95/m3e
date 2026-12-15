@@ -45,8 +45,8 @@ test("the catalog id, protocol version and component set are the decided ones", 
   assert.equal(doc.catalogId, "https://jackhp95.github.io/m3e/a2ui/catalog.json");
   assert.equal(doc.catalogId, CATALOG_ID);
   assert.equal(doc.protocolVersion, "1.0");
-  assert.equal(Object.keys(doc.components).length, 77);
-  assert.equal(doc.$defs.anyComponent.oneOf.length, 77);
+  assert.equal(Object.keys(doc.components).length, 78);
+  assert.equal(doc.$defs.anyComponent.oneOf.length, 78);
 });
 
 test("the document uses the relative common_types.json $ref form, never absolute", () => {
@@ -59,12 +59,12 @@ test("the document uses the relative common_types.json $ref form, never absolute
 test("web_core loads the document and writes the same document back", () => {
   const catalog = Catalog.fromJson(doc);
   assert.equal(catalog.id, CATALOG_ID);
-  assert.equal(catalog.components.size, 77);
+  assert.equal(catalog.components.size, 78);
   assert.deepEqual(catalog.toJson(), doc);
 });
 
 test("no new component collides with a Basic name, and the 18 Basic components are carried by identity", () => {
   const basic = read(join(root, "test", "fixtures", "official", "catalogs", "basic", "v1", "catalog.json"));
   for (const name of Object.keys(basic.components)) assert.deepEqual(doc.components[name], basic.components[name], name);
-  assert.equal(Object.keys(doc.components).filter((n) => !(n in basic.components)).length, 59);
+  assert.equal(Object.keys(doc.components).filter((n) => !(n in basic.components)).length, 60);
 });
