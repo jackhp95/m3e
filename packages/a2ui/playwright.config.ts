@@ -19,6 +19,9 @@ export default defineConfig({
   workers: 4,
   timeout: 30_000,
   reporter: "list",
+  // Baselines carry no platform suffix (see test/e2e/visual.spec.ts); they are committed and reviewed.
+  snapshotPathTemplate: "{testDir}/__screenshots__/{testFileName}/{arg}{ext}",
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0 } },
   use: {
     baseURL,
     navigationTimeout: 30_000,
