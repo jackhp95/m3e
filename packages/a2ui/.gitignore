@@ -1,0 +1,4 @@
+harness-dist/
+test-results/
+playwright-report/
+dist/

@@ -1,0 +1,126 @@
+{
+  "$comment": "A2UI Basic catalog component -> the M3E elements, attributes, properties, slots and events it uses. Checked against the @m3e/web custom-elements manifest by scripts/check-mapping.mjs (run by `npm run lint`). Data rather than a TS module so the checker needs no build step and docs/tooling can read it. `nativeEvents` and `native` are documentation only and are not checked.",
+  "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+  "components": {
+    "Text": {
+      "element": "m3e-a2ui-text",
+      "m3e": [{ "tag": "m3e-heading", "attributes": ["level", "variant", "size"], "slots": [""] }],
+      "native": ["markdown HTML"]
+    },
+    "Image": {
+      "element": "m3e-a2ui-image",
+      "m3e": [{ "tag": "m3e-avatar", "slots": [""] }],
+      "native": ["img"]
+    },
+    "Icon": {
+      "element": "m3e-a2ui-icon",
+      "m3e": [{ "tag": "m3e-icon", "attributes": ["name", "filled"] }],
+      "native": ["svg"]
+    },
+    "Video": { "element": "m3e-a2ui-video", "m3e": [], "native": ["video"] },
+    "AudioPlayer": { "element": "m3e-a2ui-audio-player", "m3e": [], "native": ["audio"] },
+    "Row": { "element": "m3e-a2ui-row", "m3e": [], "native": ["flex css"] },
+    "Column": { "element": "m3e-a2ui-column", "m3e": [], "native": ["flex css"] },
+    "List": {
+      "element": "m3e-a2ui-list",
+      "m3e": [
+        { "tag": "m3e-list", "slots": [""] },
+        { "tag": "m3e-list-item", "slots": [""] }
+      ],
+      "native": ["div role=list (horizontal)"]
+    },
+    "Card": {
+      "element": "m3e-a2ui-card",
+      "m3e": [{ "tag": "m3e-card", "attributes": ["variant"], "slots": ["content"] }]
+    },
+    "Tabs": {
+      "element": "m3e-a2ui-tabs",
+      "m3e": [
+        { "tag": "m3e-tabs", "events": ["change"], "properties": ["selectedIndex"] },
+        { "tag": "m3e-tab", "attributes": ["for", "selected"] },
+        { "tag": "m3e-tab-panel", "slots": [""] }
+      ]
+    },
+    "Modal": {
+      "element": "m3e-a2ui-modal",
+      "m3e": [{ "tag": "m3e-dialog", "attributes": ["dismissible", "open"], "events": ["closed"], "slots": [""] }]
+    },
+    "Divider": {
+      "element": "m3e-a2ui-divider",
+      "m3e": [{ "tag": "m3e-divider", "attributes": ["vertical"] }]
+    },
+    "Button": {
+      "element": "m3e-a2ui-button",
+      "m3e": [{ "tag": "m3e-button", "attributes": ["variant", "disabled"], "events": ["click"], "slots": [""] }]
+    },
+    "TextField": {
+      "element": "m3e-a2ui-text-field",
+      "m3e": [
+        {
+          "tag": "m3e-text-field",
+          "attributes": ["type", "label", "placeholder", "error", "error-text"],
+          "properties": ["value"],
+          "events": ["input"]
+        },
+        {
+          "tag": "m3e-textarea",
+          "attributes": ["autosize", "label", "placeholder", "error", "error-text"],
+          "properties": ["value"],
+          "events": ["input"]
+        },
+        {
+          "tag": "m3e-number-field",
+          "attributes": ["label", "placeholder", "error", "error-text"],
+          "properties": ["value"],
+          "events": ["input"]
+        }
+      ],
+      "nativeEvents": ["focusout"]
+    },
+    "CheckBox": {
+      "element": "m3e-a2ui-checkbox",
+      "m3e": [{ "tag": "m3e-checkbox", "properties": ["checked"], "events": ["change"] }],
+      "native": ["label"],
+      "nativeEvents": ["focusout"]
+    },
+    "ChoicePicker": {
+      "element": "m3e-a2ui-choice-picker",
+      "m3e": [
+        { "tag": "m3e-radio-group", "properties": ["value"], "events": ["change"], "slots": [""] },
+        { "tag": "m3e-radio", "properties": ["value", "checked"] },
+        { "tag": "m3e-checkbox", "properties": ["value", "checked"], "events": ["change"] },
+        { "tag": "m3e-filter-chip-set", "attributes": ["multi"], "properties": ["value"], "events": ["change"], "slots": [""] },
+        { "tag": "m3e-filter-chip", "properties": ["value", "selected"], "slots": [""] },
+        {
+          "tag": "m3e-combobox",
+          "attributes": ["label", "multi", "require-selection"],
+          "properties": ["value"],
+          "events": ["change"],
+          "slots": [""]
+        },
+        { "tag": "m3e-option", "properties": ["value"], "slots": [""] }
+      ],
+      "native": ["label"]
+    },
+    "Slider": {
+      "element": "m3e-a2ui-slider",
+      "m3e": [
+        { "tag": "m3e-slider", "attributes": ["min", "max", "step"], "slots": [""] },
+        { "tag": "m3e-slider-thumb", "properties": ["value"], "events": ["input"] }
+      ],
+      "nativeEvents": ["focusout"]
+    },
+    "DateTimeInput": {
+      "element": "m3e-a2ui-date-time-input",
+      "m3e": [
+        {
+          "tag": "m3e-date-field",
+          "attributes": ["type", "label", "error", "error-text"],
+          "properties": ["value", "minDate", "maxDate"],
+          "events": ["change"]
+        }
+      ],
+      "nativeEvents": ["focusout"]
+    }
+  }
+}
