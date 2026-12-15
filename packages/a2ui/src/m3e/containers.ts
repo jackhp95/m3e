@@ -264,6 +264,18 @@ export class M3eA2uiBottomSheet extends Part {
 export class M3eA2uiSnackbar extends Part {
   static readonly tagName = tagFor("Snackbar");
   static override primary = "m3e-snackbar";
+  /** m3e-snackbar slides and fades itself in and out regardless of the user's motion preference. */
+  static override styles = [
+    partStyles,
+    css`
+      @media (prefers-reduced-motion: reduce) {
+        :host m3e-snackbar {
+          transition-duration: 0s !important;
+          animation-duration: 0s !important;
+        }
+      }
+    `,
+  ];
 
   protected override render() {
     const p = this.p;
