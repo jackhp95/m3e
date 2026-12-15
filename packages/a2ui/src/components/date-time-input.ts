@@ -85,7 +85,7 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
    * The `role=group` segmented input inside the field, which is what assistive tech announces.
    *
    * Depends on M3E internals: the template in `packages/web/src/date-field/DateFieldElement.ts`
-   * that renders `<m3e-date-input>` into its shadow root; there is no public accessor.
+   * that renders its `m3e-date-input` into its shadow root; there is no public accessor.
    * `test/e2e/inputs.spec.ts` ("M3E internals the catalog depends on") fails if this stops matching.
    */
   private segments(): Element | null {
