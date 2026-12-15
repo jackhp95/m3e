@@ -142,6 +142,42 @@ const userInput = async (page: Page, info: { tag: string; type: string; properti
   }
 };
 
+/** Roles whose "name" is just their own text, which never proves a label was plumbed. */
+const TEXT_ROLES = new Set(["StaticText", "InlineTextBox", "LineBreak", "text"]);
+
+/**
+ * Asserts that, inside the conformance target, a non-text node of the browser's accessibility tree
+ * has the accessible name `label` (Chromium's computed name, via CDP `Accessibility.getFullAXTree`).
+ */
+const expectAccessibleName = async (page: Page, id: string, label: string): Promise<void> => {
+  const session = await page.context().newCDPSession(page);
+  try {
+    await expect
+      .poll(
+        async () => {
+          const host = await session.send("Runtime.evaluate", { expression: "document.querySelector('[data-conformance-target]')" });
+          const { node } = await session.send("DOM.describeNode", { objectId: host.result.objectId });
+          const { nodes } = await session.send("Accessibility.getFullAXTree");
+          const inside = new Set<string>();
+          const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+          const collect = (nodeId: string): void => {
+            inside.add(nodeId);
+            byId.get(nodeId)?.childIds?.forEach(collect);
+          };
+          const start = nodes.find((n) => n.backendDOMNodeId === node.backendNodeId);
+          if (start) collect(start.nodeId);
+          return nodes
+            .filter((n) => inside.has(n.nodeId) && !n.ignored && !TEXT_ROLES.has(String(n.role?.value)))
+            .map((n) => String(n.name?.value ?? ""));
+        },
+        { message: `${id}: a non-text node in the accessibility tree named ${JSON.stringify(label)}` },
+      )
+      .toContain(label);
+  } finally {
+    await session.detach();
+  }
+};
+
 const verifyAccessibility = async (page: Page, expected: NonNullable<Step["expectAccessibilityTree"]>): Promise<void> => {
   for (const [id, want] of Object.entries(expected)) {
     await page.evaluate((componentId) => window.conformance.describeTarget(componentId), id);
@@ -152,9 +188,13 @@ const verifyAccessibility = async (page: Page, expected: NonNullable<Step["expec
       if (want.description !== undefined) await expect(named.first()).toHaveAccessibleDescription(want.description);
       if (want.checked !== undefined) await (want.checked ? expect(named.first()).toBeChecked() : expect(named.first()).not.toBeChecked());
     } else if (want.label !== undefined) {
-      // No role asserted: the label is either plumbed as `aria-label` or inferred from visible text.
-      const label = want.label;
-      await expect(host.locator("*").and(page.locator(`[aria-label=${JSON.stringify(label)}]`)).or(host.getByText(label, { exact: true })).or(page.locator(`[data-conformance-target][aria-label=${JSON.stringify(label)}]`)).first(), `${id}: label ${label}`).toBeAttached();
+      // No role asserted: some non-text node in the host's accessibility tree must carry this *name*
+      // (an `aria-label`, or a name computed from content). Visible text alone does not count.
+      // Hidden nodes are exempt below: they leave the tree, so only the attribute can be checked.
+      if (want.hidden === true) {
+        // Hidden nodes are pruned from the accessibility tree, so only the plumbed attribute is observable.
+        await expect(host.locator(`xpath=descendant-or-self::*[@aria-label=${JSON.stringify(want.label)}]`).first(), `${id}: aria-label`).toBeAttached();
+      } else await expectAccessibleName(page, id, want.label);
     }
     if (want.live !== undefined) expect(await page.evaluate((c) => window.conformance.attribute(c, "aria-live"), id), `${id} aria-live`).toBe(want.live);
     if (want.hidden !== undefined) expect(await page.evaluate((c) => window.conformance.attribute(c, "aria-hidden"), id), `${id} aria-hidden`).toBe(String(want.hidden));
