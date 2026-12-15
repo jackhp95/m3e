@@ -13,7 +13,7 @@ const ALLOWED_SCHEMES = new Set(["http:", "https:", "mailto:"]);
 export const safeHref = (value: unknown): string | undefined => {
   if (typeof value !== "string") return undefined;
   // Browsers ignore ASCII whitespace and control characters inside a scheme ("java\tscript:").
-  const compact = value.replace(/[\u0000- \u007f]/g, "");
+  const compact = [...value].filter((c) => c.charCodeAt(0) > 0x20 && c.charCodeAt(0) !== 0x7f).join("");
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(compact);
   if (!scheme) return compact.startsWith("//") ? undefined : value;
   return ALLOWED_SCHEMES.has(scheme[1].toLowerCase() + ":") ? value : undefined;
