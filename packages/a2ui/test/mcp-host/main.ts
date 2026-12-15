@@ -78,7 +78,11 @@ const start = async (payloads: Payloads): Promise<void> => {
   iframe.title = "mcp-app";
   iframe.setAttribute("sandbox", "allow-scripts"); // no allow-same-origin: an opaque origin, as real hosts do
   iframe.style.cssText = "width: 480px; height: 320px; border: 1px solid #888";
-  iframe.srcdoc = content.text;
+  // The strictest CSP an MCP Apps host may impose on an app that declares no external domains:
+  // nothing loads from the network, so the page must be fully self-contained.
+  const csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'";
+  if (!/<head>/i.test(content.text)) throw new Error("mcp-app.html has no <head> to carry the CSP");
+  iframe.srcdoc = content.text.replace(/<head>/i, `<head><meta http-equiv="Content-Security-Policy" content="${csp}">`);
   document.body.replaceChildren(iframe);
 
   const bridge = new AppBridge(client, { name: "a2ui-test-host", version: "1.0.0" }, { serverTools: {}, openLinks: {} });
