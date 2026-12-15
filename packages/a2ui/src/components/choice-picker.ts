@@ -67,13 +67,14 @@ export class M3eA2uiChoicePicker extends M3eA2uiControl<typeof ChoicePickerApi> 
         : multiple
           ? html`<div class="group" role="group" aria-labelledby="${this.domId}-label">
               ${options.map(
-                (o) => html`<label class="choice">
+                (o, i) => html`<label class="choice">
                   <m3e-checkbox
+                    aria-labelledby="${this.domId}-option-${i}"
                     .value=${o.value}
                     .checked=${selected.includes(o.value)}
                     @change=${(e: Event) => toggle(o.value, (e.currentTarget as HTMLInputElement).checked)}
                   ></m3e-checkbox>
-                  <span>${o.label}</span>
+                  <span id="${this.domId}-option-${i}">${o.label}</span>
                 </label>`,
               )}
             </div>`
@@ -85,9 +86,13 @@ export class M3eA2uiChoicePicker extends M3eA2uiControl<typeof ChoicePickerApi> 
               }}
             >
               ${options.map(
-                (o) => html`<label class="choice">
-                  <m3e-radio .value=${o.value} .checked=${selected.includes(o.value)}></m3e-radio>
-                  <span>${o.label}</span>
+                (o, i) => html`<label class="choice">
+                  <m3e-radio
+                    aria-labelledby="${this.domId}-option-${i}"
+                    .value=${o.value}
+                    .checked=${selected.includes(o.value)}
+                  ></m3e-radio>
+                  <span id="${this.domId}-option-${i}">${o.label}</span>
                 </label>`,
               )}
             </m3e-radio-group>`;

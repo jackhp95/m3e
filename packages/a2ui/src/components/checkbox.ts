@@ -18,6 +18,7 @@ export class M3eA2uiCheckBox extends M3eA2uiControl<typeof CheckBoxApi> {
     if (!props) return nothing;
     return html`<label class="choice">
         <m3e-checkbox
+          aria-labelledby=${props.label ? `${this.domId}-label` : nothing}
           .checked=${props.value === true}
           aria-describedby=${this.visibleErrors(props) ? `${this.domId}-error` : nothing}
           @change=${(e: Event) => {
@@ -26,7 +27,7 @@ export class M3eA2uiCheckBox extends M3eA2uiControl<typeof CheckBoxApi> {
           }}
           @focusout=${this.touch}
         ></m3e-checkbox>
-        ${props.label ? html`<span>${props.label}</span>` : nothing}
+        ${props.label ? html`<span id="${this.domId}-label">${props.label}</span>` : nothing}
       </label>
       ${this.renderErrors(props)}`;
   }
