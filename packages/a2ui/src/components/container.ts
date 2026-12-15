@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type PropertyValues } from "lit";
 import { CardApi, DividerApi, ModalApi, TabsApi } from "@a2ui/web_core/catalogs/basic/v1";
 import type { A2uiChildRef } from "@a2ui/web_core/universal";
 import "@m3e/web/card";
@@ -45,12 +45,15 @@ export class M3eA2uiDivider extends M3eA2uiElement<typeof DividerApi> {
     }
   `;
 
+  override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    this.setAttribute("axis", this.controller.props?.axis === "vertical" ? "vertical" : "horizontal");
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
-    const vertical = props.axis === "vertical";
-    this.setAttribute("axis", vertical ? "vertical" : "horizontal");
-    return html`<m3e-divider ?vertical=${vertical}></m3e-divider>`;
+    return html`<m3e-divider ?vertical=${props.axis === "vertical"}></m3e-divider>`;
   }
 }
 

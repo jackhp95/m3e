@@ -1,4 +1,4 @@
-import { css, html, nothing, type CSSResult, type TemplateResult } from "lit";
+import { css, html, nothing, type CSSResult, type PropertyValues, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 import { ColumnApi, ListApi, RowApi } from "@a2ui/web_core/catalogs/basic/v1";
 import type { A2uiChildRef } from "@a2ui/web_core/universal";
@@ -45,21 +45,29 @@ interface FlexProps {
   align?: string;
 }
 
-const renderFlex = (el: M3eA2uiElement<never>, props: FlexProps, render: (c: A2uiChildRef) => unknown): TemplateResult => {
-  el.style.justifyContent = JUSTIFY[props.justify ?? "start"] ?? "flex-start";
-  el.style.alignItems = ALIGN[props.align ?? "stretch"] ?? "stretch";
-  return html`${repeat(props.children ?? [], childKey, (child) => render(child))}`;
+/** Writes the flex alignment onto the host; called from `willUpdate`, never from `render`. */
+const applyFlex = (el: HTMLElement, props: FlexProps | undefined): void => {
+  el.style.justifyContent = JUSTIFY[props?.justify ?? "start"] ?? "flex-start";
+  el.style.alignItems = ALIGN[props?.align ?? "stretch"] ?? "stretch";
 };
+
+const renderFlex = (props: FlexProps, render: (c: A2uiChildRef) => unknown): TemplateResult =>
+  html`${repeat(props.children ?? [], childKey, (child) => render(child))}`;
 
 /** A2UI `Row`: M3E ships no layout primitive, so this is scoped flex CSS. */
 export class M3eA2uiRow extends M3eA2uiElement<typeof RowApi> {
   static readonly tagName = "m3e-a2ui-row";
   static override styles = flexStyles("row");
 
+  override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    applyFlex(this, this.controller.props as FlexProps | undefined);
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
-    return renderFlex(this as never, props as FlexProps, (c) => this.renderNode(c));
+    return renderFlex(props as FlexProps, (c) => this.renderNode(c));
   }
 }
 
@@ -68,10 +76,15 @@ export class M3eA2uiColumn extends M3eA2uiElement<typeof ColumnApi> {
   static readonly tagName = "m3e-a2ui-column";
   static override styles = flexStyles("column");
 
+  override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    applyFlex(this, this.controller.props as FlexProps | undefined);
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
-    return renderFlex(this as never, props as FlexProps, (c) => this.renderNode(c));
+    return renderFlex(props as FlexProps, (c) => this.renderNode(c));
   }
 }
 
@@ -101,12 +114,17 @@ export class M3eA2uiList extends M3eA2uiElement<typeof ListApi> {
     }
   `;
 
+  override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    const props = this.controller.props;
+    this.setAttribute("direction", props?.direction ?? "vertical");
+    this.style.alignItems = ALIGN[props?.align ?? ""] ?? "";
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
     const direction = props.direction ?? "vertical";
-    this.setAttribute("direction", direction);
-    this.style.alignItems = ALIGN[props.align ?? ""] ?? "";
     const children = ((props.children ?? []) as A2uiChildRef[]).filter((c) => this.isChildResolved(c));
     return direction === "horizontal"
       ? html`<div class="items" role="list">

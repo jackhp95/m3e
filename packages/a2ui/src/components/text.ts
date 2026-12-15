@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type PropertyValues } from "lit";
 import { markdown } from "@a2ui/web_core/universal";
 import { TextApi } from "@a2ui/web_core/catalogs/basic/v1";
 import "@m3e/web/heading";
@@ -42,11 +42,14 @@ export class M3eA2uiText extends M3eA2uiElement<typeof TextApi> {
     }
   `;
 
+  override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    this.setAttribute("variant", this.controller.props?.variant ?? "body");
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
-    const variant = props.variant ?? "body";
-    this.setAttribute("variant", variant);
     return html`${markdown(String(props.text ?? ""), renderM3eMarkdown)}`;
   }
 }

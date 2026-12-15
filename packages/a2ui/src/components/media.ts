@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type PropertyValues } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { sanitizeMediaUrl } from "@a2ui/web_core/universal";
 import { AudioPlayerApi, ImageApi, VideoApi } from "@a2ui/web_core/catalogs/basic/v1";
@@ -55,11 +55,15 @@ export class M3eA2uiImage extends M3eA2uiElement<typeof ImageApi> {
     }
   `;
 
+  override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    this.setAttribute("variant", this.controller.props?.variant ?? "mediumFeature");
+  }
+
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
     const variant = props.variant ?? "mediumFeature";
-    this.setAttribute("variant", variant);
     const image = html`<img
       src=${sanitizeMediaUrl(props.url) ?? nothing}
       alt=${props.accessibility?.label ?? props.description ?? ""}
