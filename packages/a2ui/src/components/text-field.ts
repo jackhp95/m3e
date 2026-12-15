@@ -1,4 +1,4 @@
-import { css, html, nothing, type TemplateResult } from "lit";
+import { css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import { TextFieldApi } from "@a2ui/web_core/catalogs/basic/v1";
 import "@m3e/web/number-field";
@@ -75,8 +75,23 @@ export class M3eA2uiTextField extends M3eA2uiControl<typeof TextFieldApi> {
     }
   }
 
-  protected override accessibilityTarget(): Element | null {
+  private field(): Element | null {
     return this.querySelector("m3e-text-field, m3e-textarea, m3e-number-field");
+  }
+
+  /** The native `<input>`/`<textarea>` inside the M3E field (it renders it in its shadow root). */
+  private nativeControl(): Element | null {
+    return this.field()?.shadowRoot?.querySelector("input, textarea") ?? null;
+  }
+
+  /** `accessibility.label`/`description` belong on the native control, not on the custom element. */
+  protected override accessibilityTarget(): Element | null {
+    return this.nativeControl() ?? this.field();
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.retargetWhenRendered(this.field(), this.nativeControl());
   }
 }
 

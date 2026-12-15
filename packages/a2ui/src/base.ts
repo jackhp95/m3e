@@ -20,6 +20,32 @@ export abstract class M3eA2uiElement<Api extends ComponentApi = ComponentApi> ex
     this.classList.add("m3e-a2ui");
   }
 
+  /**
+   * After web_core has applied the agent's `accessibility` attributes, name the control from its
+   * visible label (`#<domId>-label`) unless the agent supplied an explicit `aria-label`: per ARIA
+   * `aria-labelledby` outranks `aria-label`, so leaving both would silently drop the explicit one.
+   */
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    const target = this.accessibilityTarget();
+    const labelId = `${this.domId}-label`;
+    if (!target) return;
+    if (target.hasAttribute("aria-label") || !this.querySelector(`[id="${labelId}"]`)) target.removeAttribute("aria-labelledby");
+    else target.setAttribute("aria-labelledby", labelId);
+  }
+
+  /**
+   * Re-runs the update once `field` (an M3E form control that renders its native control inside its
+   * own shadow root) has rendered, so `accessibilityTarget()` can reach the inner element.
+   */
+  protected retargetWhenRendered(field: (Element & { updateComplete?: Promise<unknown> }) | null, target: Element | null): void {
+    if (!field || target || this.retargeted === field) return;
+    this.retargeted = field; // once per field element, so a field that never exposes its control cannot loop
+    void field.updateComplete?.then(() => this.requestUpdate());
+  }
+
+  private retargeted: Element | null = null;
+
   override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
     const weight = (this.controller?.props as { weight?: unknown } | undefined)?.weight;

@@ -17,6 +17,8 @@ const FILES = [
   "conformance/core/adapter_conformance.yaml",
   "conformance/core/accessibility.yaml",
   "conformance/adapter/adapter_conformance_v0_9.yaml",
+  // The Lit adapter harness our in-page conformance runner is ported from (reference only).
+  "typescript/renderers/lit/src/tests/adapter_harness.ts",
 ];
 
 const get = async (url) => {

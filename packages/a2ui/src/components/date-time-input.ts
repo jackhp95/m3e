@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type PropertyValues } from "lit";
 import { live } from "lit/directives/live.js";
 import { DateTimeInputApi } from "@a2ui/web_core/catalogs/basic/v1";
 import "@m3e/web/date-field";
@@ -64,8 +64,22 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
     ></m3e-date-field>`;
   }
 
-  protected override accessibilityTarget(): Element | null {
+  private field(): Element | null {
     return this.querySelector("m3e-date-field");
+  }
+
+  /** The `role=group` segmented input inside the field, which is what assistive tech announces. */
+  private segments(): Element | null {
+    return this.field()?.shadowRoot?.querySelector("m3e-date-input") ?? null;
+  }
+
+  protected override accessibilityTarget(): Element | null {
+    return this.segments() ?? this.field();
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.retargetWhenRendered(this.field(), this.segments());
   }
 }
 

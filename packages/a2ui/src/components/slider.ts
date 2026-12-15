@@ -35,7 +35,6 @@ export class M3eA2uiSlider extends M3eA2uiControl<typeof SliderApi> {
       </div>
       <m3e-slider min=${min} max=${max} step=${step}>
         <m3e-slider-thumb
-          aria-labelledby="${this.domId}-label"
           .value=${value}
           @input=${(e: Event) => {
             this.touch();

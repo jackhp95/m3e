@@ -9,5 +9,5 @@
     "inlineSources": false,
     "noEmitOnError": true
   },
-  "include": ["src/**/*.ts", "test/harness/**/*.ts"]
+  "include": ["src/**/*.ts", "test/harness/**/*.ts", "test/conformance/**/*.ts"]
 }

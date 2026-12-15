@@ -65,7 +65,7 @@ export class M3eA2uiChoicePicker extends M3eA2uiControl<typeof ChoicePickerApi> 
       : props.displayStyle === "chips"
         ? this.renderChips(options, selected, multiple, set)
         : multiple
-          ? html`<div class="group" role="group" aria-labelledby="${this.domId}-label">
+          ? html`<div class="group" role="group">
               ${options.map(
                 (o, i) => html`<label class="choice">
                   <m3e-checkbox
@@ -79,7 +79,6 @@ export class M3eA2uiChoicePicker extends M3eA2uiControl<typeof ChoicePickerApi> 
               )}
             </div>`
           : html`<m3e-radio-group
-              aria-labelledby="${this.domId}-label"
               @change=${(e: Event) => {
                 const value = (e.currentTarget as unknown as { value: string | null }).value;
                 if (value !== null) set([value]);
@@ -103,7 +102,6 @@ export class M3eA2uiChoicePicker extends M3eA2uiControl<typeof ChoicePickerApi> 
   private renderChips(options: Option[], selected: string[], multiple: boolean, set: (v: string[]) => void) {
     return html`<m3e-filter-chip-set
       ?multi=${multiple}
-      aria-labelledby="${this.domId}-label"
       @change=${(e: Event) => {
         const value = (e.currentTarget as unknown as { value: string | readonly string[] | null }).value;
         set(asArray(value));

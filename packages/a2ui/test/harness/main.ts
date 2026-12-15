@@ -8,6 +8,8 @@ import "@m3e/web/theme";
 import { MessageProcessor, type ProcessableMessage, type SurfaceModel } from "@a2ui/web_core";
 
 import { m3eBasicCatalog } from "../../src/index";
+// Also exposes `window.conformance`, the in-page half of the adapter conformance run.
+import "../conformance/page";
 
 type Message = ProcessableMessage;
 
