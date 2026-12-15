@@ -35,6 +35,107 @@ Put the surface under an `<m3e-theme>` so the Material tokens cascade. Component
 
 Bundlers must handle CommonJS: `@a2ui/web_core` depends on `validate-color`, which is CJS (for Rollup, `@rollup/plugin-commonjs`; Vite and webpack handle it out of the box).
 
+## The M3E catalog
+
+`m3eCatalog` is the **exhaustive** catalog: one component per thing a user sees in `@m3e/web`, 77 in all. It has its own id and sits beside Basic; a surface can mix the two with `@catalogId`.
+
+| | |
+|---|---|
+| `catalogId` | `https://jackhp95.github.io/m3e/a2ui/catalog.json` (protocol `1.0`) |
+| Document | [`catalog.json`](./catalog.json), also published at [`docs/a2ui/catalog.json`](../../docs/a2ui/catalog.json) (byte-equal; `npm run lint` fails if either differs from a fresh generation) |
+| Export | `m3eCatalog`, `m3eComponents`, `m3eExtraElements` from `@m3e/a2ui` |
+| Elements | `m3e-a2ui-<kebab-name>` (`FabMenu` is `m3e-a2ui-fab-menu`), light DOM; the 18 Basic components keep their M1 elements |
+
+```ts
+import { MessageProcessor } from "@a2ui/web_core";
+import { m3eBasicCatalog, m3eCatalog } from "@m3e/a2ui";
+
+// Register both to let one surface use either; each surface names its default catalog in createSurface.
+const processor = new MessageProcessor([m3eBasicCatalog, m3eCatalog], (action) => sendToAgent(action));
+```
+
+To mix catalogs, give the surface one default `catalogId` and mark the odd components out with `@catalogId`:
+
+```json
+{ "id": "news", "@catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json", "component": "Switch", "label": "Newsletter", "value": { "@path": "/news" } }
+```
+
+The document, its schemas and its `instructions` are **generated** from the `@m3e/web` custom-elements manifest by `scripts/generate-catalog.mjs` (`npm run generate -w @m3e/a2ui`); the hand-written half (which attributes, which `@path`-bound props, actions, usage sentences) is `scripts/lib/catalog-spec.mjs`. The document validates against the vendored official `catalog_definition.json`. Behaviour (two-way binding, actions, `@checks`) is hand-written in `src/m3e/`.
+
+**The 18 Basic components are included by identity.** The M3E catalog repeats Text, Image, Icon, Video, AudioPlayer, Row, Column, List, Card, Tabs, Modal, Divider, Button, TextField, CheckBox, ChoicePicker, Slider and DateTimeInput with their Basic names, properties and behaviour, so it is enough on its own and there are no name collisions. The same components exist under both ids; the Basic id keeps working unchanged.
+
+### Coverage: all 154 `@m3e/web` tags
+
+[`coverage.json`](./coverage.json) puts every tag of the manifest in exactly one place, and `scripts/check-coverage.mjs` (in `npm run lint`) fails on none, more than one, or an unknown name.
+
+**72 tags are the primary element of a component, 60 are folded into a parent, 22 are excluded = 154.** 77 components: 72 backed by a primary tag, plus Video, AudioPlayer, Row, Column and ChoicePicker, which draw no single m3e element.
+
+Folded into their parent (child-only elements, triggers, actions and toggles):
+
+| Component | Folded tags |
+|---|---|
+| Tabs | `m3e-tab`, `m3e-tab-panel` |
+| Modal | `m3e-dialog-action`, `m3e-dialog-trigger` |
+| TextField | `m3e-textarea` |
+| Slider | `m3e-slider-thumb` |
+| DateTimeInput | `m3e-date-input`, `m3e-datepicker`, `m3e-datepicker-toggle`, `m3e-timepicker`, `m3e-timepicker-toggle`, `m3e-timepicker-input`, `m3e-timepicker-dial`, `m3e-timepicker-input-period-toggle` |
+| Select | `m3e-select`, `m3e-option`, `m3e-optgroup` |
+| Combobox | `m3e-autocomplete`, `m3e-option-panel` |
+| FabMenu | `m3e-fab-menu-item`, `m3e-fab-menu-trigger` |
+| Chip | `m3e-chip`, `m3e-filter-chip` |
+| InputChips | `m3e-input-chip` |
+| SegmentedButtons | `m3e-button-segment` |
+| RadioGroup | `m3e-radio` |
+| Progress | `m3e-circular-progress-indicator` |
+| Accordion | `m3e-expansion-panel`, `m3e-expansion-header` |
+| Stepper | `m3e-step`, `m3e-step-panel`, `m3e-stepper-next`, `m3e-stepper-previous`, `m3e-stepper-reset` |
+| Breadcrumb | `m3e-breadcrumb-item`, `m3e-breadcrumb-item-button` |
+| Toc | `m3e-toc-item` |
+| Tree | `m3e-tree-item` |
+| NavBar | `m3e-nav-item` |
+| NavRail | `m3e-nav-rail-toggle` |
+| NavMenu | `m3e-nav-menu-item`, `m3e-nav-menu-item-group` |
+| Menu | `m3e-menu-item`, `m3e-menu-item-checkbox`, `m3e-menu-item-radio`, `m3e-menu-item-group`, `m3e-menu-gap`, `m3e-menu-trigger` |
+| RichTooltip | `m3e-rich-tooltip-action` |
+| BottomSheet | `m3e-bottom-sheet-action`, `m3e-bottom-sheet-trigger` |
+| Drawer | `m3e-drawer-toggle` |
+| Calendar | `m3e-month-view`, `m3e-year-view`, `m3e-multi-year-view` |
+| ListItem | `m3e-list-item-button` |
+| ActionList | `m3e-list-action` |
+| SelectionList | `m3e-list-option` |
+| Carousel | `m3e-carousel-item`, `m3e-carousel-item-action` |
+
+Excluded (22), each with its reason in `coverage.json`:
+
+| Tag | Why |
+|---|---|
+| `m3e-elevation`, `m3e-focus-ring`, `m3e-ripple`, `m3e-state-layer`, `m3e-selection-indicator`, `m3e-focus-trap` | Non-visual primitives that m3e elements draw or apply internally; A2UI has no such concept. |
+| `m3e-pseudo-checkbox`, `m3e-pseudo-radio` | Presentation-only glyphs inside lists, menus and trees; not interactive controls. |
+| `m3e-scroll-container` | Layout helper; Column and List already scroll. |
+| `m3e-floating-panel` | Internal popup surface of menus, selects and comboboxes. |
+| `m3e-autofill`, `m3e-textarea-autosize` | Helpers for native inputs; agents never author native inputs (TextField's `longText` autosizes already). |
+| `m3e-tap-gesture`, `m3e-pan-gesture`, `m3e-swipe-gesture`, `m3e-long-press-gesture`, `m3e-repeat-gesture`, `m3e-rotate-gesture`, `m3e-scale-gesture`, `m3e-sequence-gesture` | Non-visual gesture recognisers; A2UI actions bind to components, not raw input (SwipeReveal covers the swipe). |
+| `m3e-swipe-reveal-group` | Coordinator that closes sibling swipe-reveals; a host-page concern. |
+| `m3e-theme` | The host page owns the theme, not the agent. |
+
+### Language-Lit parity
+
+Nine components keep the names, property names and types of [Language-Lit's Material 3 Expressive catalog](https://github.com/Language-Lit/material3-expressive-a2ui/tree/966ab29feb2a8f4dc9b72d7822f6138d3844515e) (MIT, vendored at `966ab29` under `test/fixtures/language-lit/`): `Switch`, `Select`, `IconButton`, `Chip`, `ListItem`, `Progress`, `Carousel`, `SegmentedButtons`, `Tooltip`. `test/unit/parity.test.mjs` checks every property exists with the same type, the same properties are required, and `Checkable` matches. The `$ref`s are relative (`common_types.json#/$defs/...`). The m3e-only properties, all optional, are:
+
+| Component | Extra optional properties |
+|---|---|
+| Switch | `icons` |
+| Select | `clearable`, `errorText`, `hintText`, `required` |
+| IconButton | `selected`, `shape`, `size`, `toggle`, `variant`, `width` |
+| Chip | `icon`, `variant` |
+| ListItem | `leadingIcon`, `trailingText` |
+| Progress | `bufferValue`, `variant` |
+| Carousel | `variant` |
+| SegmentedButtons | none |
+| Tooltip | `hideDelay`, `position`, `showDelay` |
+
+Dates and times are ISO 8601 strings in the user's local zone (with offset when a time is present), converted by the same module as `DateTimeInput`.
+
 ## What each component uses
 
 [`mapping.json`](./mapping.json) lists, for every Basic component, the M3E elements, attributes, slots and events it uses. It is data rather than a TS module so the checker needs no build step and docs or tooling can read it. `npm run lint` runs `scripts/check-mapping.mjs`, which fails when anything mapped is absent from the `@m3e/web` custom-elements manifest, so an upstream rename breaks lint here, not production.
@@ -134,7 +235,7 @@ npm run build -w @m3e/web && npm run cem -w @m3e/web
 ```
 
 ```sh
-npm run lint -w @m3e/a2ui   # eslint + mapping manifest check
+npm run lint -w @m3e/a2ui   # eslint + mapping, coverage and catalog.json freshness checks
 npm test -w @m3e/a2ui       # unit tests, then Playwright (real Chromium, no network)
 npm run fetch:official -w @m3e/a2ui   # re-fetch the vendored official fixtures (needs network)
 ```
@@ -142,6 +243,7 @@ npm run fetch:official -w @m3e/a2ui   # re-fetch the vendored official fixtures 
 - `test/fixtures/official/` holds, unmodified, the 43 official Basic examples and the conformance YAML from [a2ui-project/a2ui](https://github.com/a2ui-project/a2ui) at the commit pinned in `scripts/fetch-official.mjs` (Apache-2.0, see `NOTICE.md`).
 - Every example renders with zero console errors and every rendered component is M3E-backed (`test/e2e/official-examples.spec.ts`).
 - `test/e2e/inputs.spec.ts` and `containers.spec.ts` drive each input component with real user input and assert the data model and the exact outbound `action`.
+- `test/fixtures/m3e/` holds one example surface per M3E-catalog component (77, same format as the official examples). `test/e2e/m3e-catalog.spec.ts` renders each and asserts, through the content rules in `test/harness/expect-rendered.ts`, that every string the fixture describes is on screen. `test/e2e/m3e-inputs.spec.ts`, `m3e-actions.spec.ts` and `m3e-mixed-catalogs.spec.ts` drive the new components with real input and assert the data model and the exact outbound `action`, including a surface that mixes Basic and M3E components.
 - `test/e2e/conformance.spec.ts` runs `adapter_conformance.yaml` and `accessibility.yaml` against this catalog in Chromium. The in-page verifier (`test/conformance/page.ts`) is ported from upstream's Lit adapter harness; clicks and typing are real Playwright input. Deviations and not-applicable clauses are listed with reasons at the top of that file.
 
 ## License
