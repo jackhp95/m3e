@@ -30,8 +30,23 @@ export abstract class M3eA2uiElement<Api extends ComponentApi = ComponentApi> ex
     const target = this.accessibilityTarget();
     const labelId = `${this.domId}-label`;
     if (!target) return;
-    if (target.hasAttribute("aria-label") || !this.querySelector(`[id="${labelId}"]`)) target.removeAttribute("aria-labelledby");
+    const label = this.querySelector(`[id="${labelId}"]`);
+    // An empty label element names nothing: `label: ""` must not leave the control unnamed, so it falls back.
+    const named = label !== null && (label.textContent ?? "").trim() !== "";
+    if (target.hasAttribute("aria-label") || !named) target.removeAttribute("aria-labelledby");
     else target.setAttribute("aria-labelledby", labelId);
+    if (!target.hasAttribute("aria-label") && !named) {
+      const fallback = this.fallbackName();
+      if (fallback) target.setAttribute("aria-label", fallback);
+    }
+  }
+
+  /**
+   * The accessible name for a control whose agent supplied neither `label` nor an `accessibility` label
+   * (an unnamed control fails WCAG 4.1.2). `undefined`: the control is named by its own content.
+   */
+  protected fallbackName(): string | undefined {
+    return undefined;
   }
 
   /**

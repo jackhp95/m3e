@@ -2215,6 +2215,10 @@ export const catalogDocument: Record<string, unknown> = {
         "component": {
           "const": "ThemeIcon"
         },
+        "label": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Accessible name of the preview, such as the theme's name."
+        },
         "color": {
           "$ref": "common_types.json#/$defs/DynamicString",
           "description": "The hex color of the theme to preview"
@@ -2631,6 +2635,10 @@ export const catalogDocument: Record<string, unknown> = {
           "properties": {
             "component": {
               "const": "Tree"
+            },
+            "label": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Accessible name of the tree."
             },
             "items": {
               "type": "array",
@@ -3715,6 +3723,10 @@ export const catalogDocument: Record<string, unknown> = {
           "properties": {
             "component": {
               "const": "SelectionList"
+            },
+            "label": {
+              "$ref": "common_types.json#/$defs/DynamicString",
+              "description": "Accessible name of the list."
             },
             "multiple": {
               "$ref": "common_types.json#/$defs/DynamicBoolean",

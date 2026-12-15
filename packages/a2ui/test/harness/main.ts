@@ -62,6 +62,12 @@ const harness = {
   start(): void {
     current = start();
   },
+  /** Sets the `<m3e-theme>` colour scheme and density (0, -1, -2) the surfaces render under. */
+  theme(options: { scheme?: "light" | "dark" | "auto"; density?: number }): void {
+    const theme = current!.host.parentElement as HTMLElement & { scheme: string; density: number };
+    if (options.scheme !== undefined) theme.scheme = options.scheme;
+    if (options.density !== undefined) theme.density = options.density;
+  },
   process(messages: unknown[]): void {
     current!.processor.processMessages(messages as Message[]);
   },

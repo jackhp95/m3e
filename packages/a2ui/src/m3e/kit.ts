@@ -82,6 +82,8 @@ export const partStyles = css`
  */
 export abstract class Part extends M3eA2uiControl {
   static primary = "";
+  /** Accessible name of last resort for a control that has neither a visible `label` nor an `accessibility` label. */
+  static fallback = "";
   static override styles = [partStyles];
 
   /** The component's resolved props (empty before the first resolution). */
@@ -103,6 +105,10 @@ export abstract class Part extends M3eA2uiControl {
   /** A form-field-less label above a control. */
   protected labelled(text: unknown) {
     return text ? html`<span class="label" id="${this.domId}-label">${text}</span>` : nothing;
+  }
+
+  protected override fallbackName(): string | undefined {
+    return (this.constructor as typeof Part).fallback || undefined;
   }
 
   protected override accessibilityTarget(): Element | null {

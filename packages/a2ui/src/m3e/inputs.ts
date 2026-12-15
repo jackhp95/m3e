@@ -26,6 +26,7 @@ const valueOf = (e: Event): unknown => (e.currentTarget as unknown as { value: u
 export class M3eA2uiSwitch extends Part {
   static readonly tagName = tagFor("Switch");
   static override primary = "m3e-switch";
+  static override fallback = "Switch";
   static override styles = styles;
 
   protected override render() {
@@ -192,6 +193,32 @@ export class M3eA2uiFilterChips extends Part {
   static readonly tagName = tagFor("FilterChips");
   static override primary = "m3e-filter-chip-set";
   static override styles = styles;
+
+  /** In multi mode the set is a plain `group`, on which aria-orientation (m3e's chip set sets it) is not allowed. */
+  private readonly orientation = new MutationObserver(() => this.dropOrientation());
+  private watched: Element | null = null;
+
+  private dropOrientation(): void {
+    const set = this.querySelector("m3e-filter-chip-set");
+    if (set?.getAttribute("role") === "group" && set.hasAttribute("aria-orientation")) set.removeAttribute("aria-orientation");
+  }
+
+  override disconnectedCallback(): void {
+    this.orientation.disconnect();
+    this.watched = null;
+    super.disconnectedCallback();
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    const set = this.querySelector("m3e-filter-chip-set");
+    if (set && set !== this.watched) {
+      this.orientation.disconnect();
+      this.orientation.observe(set, { attributes: true, attributeFilter: ["aria-orientation", "role"] });
+      this.watched = set;
+    }
+    this.dropOrientation();
+  }
 
   protected override render() {
     const p = this.p;

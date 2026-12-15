@@ -50,6 +50,10 @@ export class M3eA2uiSlider extends M3eA2uiControl<typeof SliderApi> {
   protected override accessibilityTarget(): Element | null {
     return this.querySelector("m3e-slider-thumb");
   }
+
+  protected override fallbackName(): string {
+    return "Slider";
+  }
 }
 
 export const Slider: CatalogComponent = implement(SliderApi, M3eA2uiSlider);

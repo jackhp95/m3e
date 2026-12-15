@@ -366,7 +366,7 @@ export const SPEC = {
   ThemeIcon: {
     tag: "m3e-theme-icon",
     include: ["color", "scheme", "variant"],
-    props: {},
+    props: { label: S("Accessible name of the preview, such as the theme's name.") },
     required: ["color"],
     description: "An icon that visually presents a preview of a theme.",
     usage: "Use to let the user pick between colour themes.",
@@ -588,6 +588,7 @@ export const SPEC = {
     tag: "m3e-tree",
     include: [],
     props: {
+      label: S("Accessible name of the tree."),
       items: ARR({ label: S("The node text."), value: STR("The stable value of this node."), icon: S("A Material Symbols icon name."), depth: INT("Nesting depth; 0 is a root. A node's children follow it with a greater depth.") }, ["label", "value"], "The nodes in document order.", 1),
       multiple: B("Allow several nodes to be selected."),
       value: SL("Selected node values; a path binding writes changes back."),
@@ -633,6 +634,7 @@ export const SPEC = {
     tag: "m3e-selection-list",
     include: ["disabled", "variant"],
     props: {
+      label: S("Accessible name of the list."),
       multiple: B("Allow multiple selections instead of one."),
       options: ARR(
         { label: S("The text to display for this option."), value: STR("The stable value associated with this option."), supportingText: S("Secondary text."), icon: S("A Material Symbols icon name.") },

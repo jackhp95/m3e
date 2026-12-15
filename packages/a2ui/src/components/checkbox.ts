@@ -34,6 +34,10 @@ export class M3eA2uiCheckBox extends M3eA2uiControl<typeof CheckBoxApi> {
   protected override accessibilityTarget(): Element | null {
     return this.querySelector("m3e-checkbox");
   }
+
+  protected override fallbackName(): string {
+    return "Checkbox";
+  }
 }
 
 export const CheckBox: CatalogComponent = implement(CheckBoxApi, M3eA2uiCheckBox);

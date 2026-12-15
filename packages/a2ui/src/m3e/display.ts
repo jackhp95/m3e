@@ -107,10 +107,11 @@ export class M3eA2uiShape extends Part {
 export class M3eA2uiThemeIcon extends Part {
   static readonly tagName = tagFor("ThemeIcon");
   static override primary = "m3e-theme-icon";
+  static override fallback = "Theme preview";
   static override styles = inline;
 
   protected override render() {
-    return html`<m3e-theme-icon ${bind(this.p)}></m3e-theme-icon>`;
+    return html`<m3e-theme-icon ${bind(this.p, ["label"])} aria-label=${this.p.label ?? nothing}></m3e-theme-icon>`;
   }
 }
 

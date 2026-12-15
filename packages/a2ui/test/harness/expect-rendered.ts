@@ -305,7 +305,7 @@ const claim = async (a2ui: A2ui, tag: string) => {
 const release = (host: Locator) => host.evaluate((el, attr) => el.setAttribute(attr, "done"), REVEALED);
 
 /** Selects every tab of every Tabs host and opens every Modal, one at a time; calls `visit` in each state. */
-const revealAll = async (a2ui: A2ui, visit: () => Promise<void>): Promise<void> => {
+export const revealAll = async (a2ui: A2ui, visit: () => Promise<void>): Promise<void> => {
   const { page } = a2ui;
   await visit();
   for (let round = 0; round < 50; round++) {

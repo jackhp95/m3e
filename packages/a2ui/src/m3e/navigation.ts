@@ -68,7 +68,7 @@ export class M3eA2uiNavMenu extends Part {
     const items = itemsOf(p.items);
     const row = (item: Item) =>
       html`<m3e-nav-menu-item ?selected=${item.value === p.value} @click=${() => item.value !== p.value && p.setValue?.(String(item.value))}
-        >${icon(item.icon, "icon")}${item.label}</m3e-nav-menu-item
+        >${icon(item.icon, "icon")}<span slot="label">${item.label}</span></m3e-nav-menu-item
       >`;
     const rows: TemplateResult[] = [];
     for (let i = 0; i < items.length; ) {
@@ -102,6 +102,8 @@ export class M3eA2uiBreadcrumb extends Part {
 export class M3eA2uiToc extends Part {
   static readonly tagName = tagFor("Toc");
   static override primary = "m3e-toc";
+  // WCAG 2.5.8: a link is at least 24 CSS px tall.
+  static override styles = [partStyles, css`:host m3e-toc-item, :host m3e-toc-item a { display: flex; align-items: center; min-height: 24px; min-width: 24px; }`];
 
   protected override render() {
     const p = this.p;
@@ -136,18 +138,20 @@ const nest = (items: Item[]): TreeNode[] => {
 export class M3eA2uiTree extends Part {
   static readonly tagName = tagFor("Tree");
   static override primary = "m3e-tree";
+  static override fallback = "Tree";
   static override styles = [partStyles, controlStyles];
 
   private treeNode = (n: TreeNode, selected: string[]): TemplateResult =>
     html`<m3e-tree-item data-value=${String(n.item.value)} ?selected=${selected.includes(String(n.item.value))}>
-      ${icon(n.item.icon, "icon")}${n.item.label}${n.children.map((c) => this.treeNode(c, selected))}
+      ${icon(n.item.icon, "icon")}<span slot="label">${n.item.label}</span>${n.children.map((c) => this.treeNode(c, selected))}
     </m3e-tree-item>`;
 
   protected override render() {
     const p = this.p;
     const selected = asArray(p.value);
     return html`<m3e-tree
-        ${bind(p, ["value"])}
+        ${bind(p, ["value", "label"])}
+        aria-label=${p.label ?? nothing}
         ?multi=${p.multiple === true}
         @change=${(e: Event) => {
           this.touch();
@@ -162,6 +166,13 @@ export class M3eA2uiTree extends Part {
 /** The text slots shared by the list-item family. */
 const rowSlots = (item: Item, leading?: unknown) => html`${icon(leading ?? item.icon, "leading")}${item.overline ? html`<span slot="overline">${item.overline}</span>` : nothing}${item.headline ?? item.label}${item.supportingText ? html`<span slot="supporting-text">${item.supportingText}</span>` : nothing}`;
 
+/**
+ * A list item is a `listitem`, which must sit inside a `list`. Inside an M3E list (or any list role) it
+ * stands alone; anywhere else (a lone row in a Column, say) it gets a list of its own.
+ */
+const inList = (host: Element): boolean => host.parentElement?.closest("m3e-list, m3e-action-list, m3e-selection-list, [role='list']") != null;
+const listed = (host: Element, row: TemplateResult): TemplateResult => (inList(host) ? row : html`<m3e-list>${row}</m3e-list>`);
+
 /** `ListItem`: `m3e-list-item`, or `m3e-list-action` when it has an `action`. */
 export class M3eA2uiListItem extends Part {
   static readonly tagName = tagFor("ListItem");
@@ -171,9 +182,12 @@ export class M3eA2uiListItem extends Part {
     const p = this.p;
     const trailing = p.trailingText ? html`<span slot="trailing">${p.trailingText}</span>` : nothing;
     const off = p.disabled === true || p.isValid === false;
-    return p.action
-      ? html`<m3e-list-action ?disabled=${off} @click=${() => !off && p.action?.()}>${rowSlots(p, p.leadingIcon)}${trailing}</m3e-list-action>`
-      : html`<m3e-list-item>${rowSlots(p, p.leadingIcon)}${trailing}</m3e-list-item>`;
+    return listed(
+      this,
+      p.action
+        ? html`<m3e-list-action ?disabled=${off} @click=${() => !off && p.action?.()}>${rowSlots(p, p.leadingIcon)}${trailing}</m3e-list-action>`
+        : html`<m3e-list-item>${rowSlots(p, p.leadingIcon)}${trailing}</m3e-list-item>`,
+    );
   }
 }
 
@@ -194,13 +208,15 @@ export class M3eA2uiActionList extends Part {
 export class M3eA2uiSelectionList extends Part {
   static readonly tagName = tagFor("SelectionList");
   static override primary = "m3e-selection-list";
+  static override fallback = "Options";
   static override styles = [partStyles, controlStyles];
 
   protected override render() {
     const p = this.p;
     const selected = asArray(p.value);
     return html`<m3e-selection-list
-        ${bind(p, ["value"])}
+        ${bind(p, ["value", "label"])}
+        aria-label=${p.label ?? nothing}
         ?multi=${p.multiple === true}
         @change=${(e: Event) => {
           this.touch();
@@ -225,15 +241,18 @@ export class M3eA2uiExpandableListItem extends Part {
 
   protected override render() {
     const p = this.p;
-    return html`<m3e-expandable-list-item
-      ${bind(p, ["open"])}
-      .open=${p.open === true}
-      @opened=${(e: Event) => p.setOpen?.(el(e).open === true)}
-      @closed=${(e: Event) => p.setOpen?.(el(e).open === true)}
-    >
-      ${rowSlots(p)}
-      <span slot="items">${this.kids(p.children)}</span>
-    </m3e-expandable-list-item>`;
+    return listed(
+      this,
+      html`<m3e-expandable-list-item
+        ${bind(p, ["open"])}
+        .open=${p.open === true}
+        @opened=${(e: Event) => p.setOpen?.(el(e).open === true)}
+        @closed=${(e: Event) => p.setOpen?.(el(e).open === true)}
+      >
+        ${rowSlots(p)}
+        <span slot="items">${this.kids(p.children, (child) => html`<div role="listitem">${child}</div>`)}</span>
+      </m3e-expandable-list-item>`,
+    );
   }
 }
 
