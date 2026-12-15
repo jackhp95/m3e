@@ -163,7 +163,7 @@ export class M3eA2uiChipSet extends Part {
 
 /**
  * `Menu`: the trigger renders in place and `m3e-menu` is opened against it on click (a trigger
- * `Button` with its own `action` still fires it). Checkable items fire their `action` on change.
+ * `Button` with its own `action` still fires it). Checkable items fire their `action` on click (m3e dispatches no change event for them).
  */
 export class M3eA2uiMenu extends Part {
   static readonly tagName = tagFor("Menu");
@@ -178,10 +178,10 @@ export class M3eA2uiMenu extends Part {
       const content = html`${icon(item.icon, "icon")}${item.label}`;
       const divider = item.divider ? html`<m3e-menu-gap></m3e-menu-gap>` : nothing;
       if (item.type === "checkbox") {
-        return html`${divider}<m3e-menu-item-checkbox ?disabled=${item.disabled === true} .checked=${item.checked === true} @change=${() => item.action?.()}>${content}</m3e-menu-item-checkbox>`;
+        return html`${divider}<m3e-menu-item-checkbox ?disabled=${item.disabled === true} .checked=${item.checked === true} @click=${() => item.action?.()}>${content}</m3e-menu-item-checkbox>`;
       }
       if (item.type === "radio") {
-        return html`${divider}<m3e-menu-item-radio ?disabled=${item.disabled === true} .checked=${item.checked === true} @change=${() => item.action?.()}>${content}</m3e-menu-item-radio>`;
+        return html`${divider}<m3e-menu-item-radio ?disabled=${item.disabled === true} .checked=${item.checked === true} @click=${() => item.action?.()}>${content}</m3e-menu-item-radio>`;
       }
       return html`${divider}<m3e-menu-item ?disabled=${item.disabled === true} @click=${() => item.action?.()}>${content}</m3e-menu-item>`;
     };

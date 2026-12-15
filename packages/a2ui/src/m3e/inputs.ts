@@ -74,7 +74,10 @@ export class M3eA2uiSelect extends Part {
   }
 }
 
-/** `Combobox`: `m3e-combobox`, an autocomplete over `m3e-option`s. */
+/** m3e filters by an option's `value`; an A2UI option's value is a stable id, so match what the user sees: the label. */
+const matchLabel = (option: { label: string }, term: string): boolean => option.label.toLocaleLowerCase().includes(term.toLocaleLowerCase());
+
+/** `Combobox`: `m3e-combobox`, an autocomplete over `m3e-option`s (filtered by label). */
 export class M3eA2uiCombobox extends Part {
   static readonly tagName = tagFor("Combobox");
   static override primary = "m3e-combobox";
@@ -88,6 +91,7 @@ export class M3eA2uiCombobox extends Part {
       label=${p.label ?? ""}
       ?error=${error !== undefined}
       error-text=${error ?? p.errorText ?? ""}
+      .filter=${matchLabel}
       .value=${live(typeof p.value === "string" && p.value !== "" ? p.value : null)}
       @change=${(e: Event) => {
         this.touch();

@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type PropertyValues } from "lit";
 import type { A2uiChildRef } from "@a2ui/web_core/universal";
 import "@m3e/web/app-bar";
 import "@m3e/web/bottom-sheet";
@@ -73,14 +73,17 @@ export class M3eA2uiAccordion extends Part {
   }
 }
 
-/** `Stepper`: `m3e-stepper`; `value` is the zero-based current step. */
+/**
+ * `Stepper`: `m3e-stepper`; `value` is the zero-based current step. Each step is tied to its panel with
+ * `for`/`id`, and the stepper is always driven through `moveTo` (it selects the first step itself once the
+ * steps are slotted): setting `selected` on the steps never activates their panels.
+ */
 export class M3eA2uiStepper extends Part {
   static readonly tagName = tagFor("Stepper");
   static override primary = "m3e-stepper";
 
   protected override render() {
     const p = this.p;
-    const current = typeof p.value === "number" ? p.value : 0;
     return html`<m3e-stepper
       ${bind(p, ["value"])}
       @change=${(e: Event) => {
@@ -89,12 +92,29 @@ export class M3eA2uiStepper extends Part {
       }}
     >
       ${itemsOf(p.steps).map(
-        (s, i) => html`<m3e-step slot="step" ?selected=${i === current} ?optional=${s.optional === true}>
+        (s, i) => html`<m3e-step slot="step" for="${this.domId}-panel-${i}" ?optional=${s.optional === true}>
             ${s.label}${s.hint ? html`<span slot="hint">${s.hint}</span>` : nothing}
           </m3e-step>
-          <m3e-step-panel slot="panel">${this.kid(s.child)}</m3e-step-panel>`,
+          <m3e-step-panel slot="panel" id="${this.domId}-panel-${i}">${this.kid(s.child)}</m3e-step-panel>`,
       )}
     </m3e-stepper>`;
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    void this.syncStep();
+  }
+
+  private async syncStep(): Promise<void> {
+    const stepper = this.querySelector("m3e-stepper") as unknown as
+      | { selectedIndex: number; steps: readonly unknown[]; moveTo(i: number): boolean; updateComplete: Promise<unknown> }
+      | null;
+    if (!stepper) return;
+    await stepper.updateComplete;
+    // The stepper picks its first step on slotchange, which can land a frame after the first render.
+    if (stepper.steps.length === 0) await new Promise((resolve) => requestAnimationFrame(resolve));
+    const wanted = typeof this.p.value === "number" ? this.p.value : 0;
+    if (wanted < stepper.steps.length && stepper.selectedIndex !== wanted) stepper.moveTo(wanted);
   }
 }
 
@@ -151,6 +171,8 @@ export class M3eA2uiSplitPane extends Part {
 export class M3eA2uiDrawer extends Part {
   static readonly tagName = tagFor("Drawer");
   static override primary = "m3e-drawer-container";
+  // A drawer container is as tall as its content; an overlay drawer needs room to open into.
+  static override styles = [partStyles, css`:host { display: block; min-height: 16rem; }`];
 
   protected override render() {
     const p = this.p;
