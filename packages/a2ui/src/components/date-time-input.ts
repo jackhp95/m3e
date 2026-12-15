@@ -7,9 +7,19 @@ import { implement, type CatalogComponent } from "../base";
 import { controlStyles, M3eA2uiControl } from "../control";
 import { fieldType, formatIso, parseIso, resolveKind } from "../internal/datetime";
 
+interface TimeParts {
+  hour: number;
+  minute: number;
+  second: number;
+}
+
 interface DateField extends HTMLElement {
   value: Date | null;
 }
+
+/** `m3e-date-field` takes time bounds as clock parts (`minTime`/`maxTime`), not as a `Date`. */
+const timeParts = (date: Date | null): TimeParts | null =>
+  date ? { hour: date.getHours(), minute: date.getMinutes(), second: date.getSeconds() } : null;
 
 /**
  * A2UI `DateTimeInput`: `m3e-date-field` (`type` `date`, `time` or `datetime`) in the user's local
@@ -40,6 +50,7 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
     const error = this.visibleErrors(props);
     const min = parseIso(typeof props.min === "string" ? props.min : undefined);
     const max = parseIso(typeof props.max === "string" ? props.max : undefined);
+    const timeOnly = kind.enableTime && !kind.enableDate; // a date+time bound constrains the date; a clock bound would hit every day
     const current = this.dateFor(typeof props.value === "string" ? props.value : undefined);
     const write = (e: Event, onlyComplete: boolean) => {
       this.touch();
@@ -57,6 +68,8 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
       error-text=${error ?? ""}
       .minDate=${kind.enableDate ? min : null}
       .maxDate=${kind.enableDate ? max : null}
+      .minTime=${timeOnly ? timeParts(min) : null}
+      .maxTime=${timeOnly ? timeParts(max) : null}
       .value=${live(current)}
       @input=${(e: Event) => write(e, true)}
       @change=${(e: Event) => write(e, false)}

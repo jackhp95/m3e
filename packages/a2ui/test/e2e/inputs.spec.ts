@@ -289,6 +289,24 @@ test.describe("DateTimeInput", () => {
     await expectAction(a2ui, { name: "submit", surfaceId: "time", sourceComponentId: "submit", context: { when: "07:45" } });
   });
 
+  test("time: min and max constrain the field (m3e min-time/max-time)", async ({ a2ui }) => {
+    await a2ui.process(surface({ enableDate: false, enableTime: true, min: "09:00", max: "17:00" }, { when: "10:00" }, "bounds"));
+    await a2ui.settled();
+    const field = a2ui.page.locator("m3e-date-field");
+    const validity = () => field.evaluate((el) => ({ under: (el as HTMLInputElement).validity.rangeUnderflow, over: (el as HTMLInputElement).validity.rangeOverflow }));
+    await expect.poll(validity).toEqual({ under: false, over: false });
+    await segment(a2ui, "Hour").click();
+    await a2ui.page.keyboard.type("0745");
+    await expect.poll(() => a2ui.dataModel("bounds")).toEqual({ when: "07:45" });
+    await expect.poll(validity).toEqual({ under: true, over: false });
+    await segment(a2ui, "Hour").click();
+    await a2ui.page.keyboard.type("0615");
+    await segment(a2ui, "Period").click();
+    await a2ui.page.keyboard.press("P");
+    await expect.poll(() => a2ui.dataModel("bounds")).toEqual({ when: "18:15" });
+    await expect.poll(validity).toEqual({ under: false, over: true });
+  });
+
   test("datetime: typed segments become an ISO instant with the local offset", async ({ a2ui }) => {
     // An incoming value in another zone is shown in the user's zone (09:30 Denver = 16:30Z).
     await a2ui.process(surface({ enableDate: true, enableTime: true }, { when: "2026-12-15T16:30:00Z" }, "dt"));
