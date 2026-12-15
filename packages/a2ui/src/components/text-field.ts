@@ -79,7 +79,13 @@ export class M3eA2uiTextField extends M3eA2uiControl<typeof TextFieldApi> {
     return this.querySelector("m3e-text-field, m3e-textarea, m3e-number-field");
   }
 
-  /** The native `<input>`/`<textarea>` inside the M3E field (it renders it in its shadow root). */
+  /**
+   * The native `<input>`/`<textarea>` inside the M3E field (it renders it in its shadow root).
+   *
+   * Depends on M3E internals: the `render()` of `packages/web/src/text-field/TextFieldElement.ts`
+   * (and `textarea/TextareaElement.ts`, `number-field/NumberFieldElement.ts`). There is no public
+   * accessor. `test/e2e/inputs.spec.ts` ("M3E internals the catalog depends on") fails if this stops matching.
+   */
   private nativeControl(): Element | null {
     return this.field()?.shadowRoot?.querySelector("input, textarea") ?? null;
   }

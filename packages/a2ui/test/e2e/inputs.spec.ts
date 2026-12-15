@@ -307,3 +307,41 @@ test.describe("DateTimeInput", () => {
     await expectAction(a2ui, { name: "submit", surfaceId: "dt", sourceComponentId: "submit", context: { when: "2026-07-04T09:30:00-06:00" } });
   });
 });
+
+/**
+ * `TextField` and `DateTimeInput` reach into M3E shadow roots because M3E exposes no public accessor
+ * for the native control (see `nativeControl()` in `src/components/text-field.ts` and `segments()`
+ * in `src/components/date-time-input.ts`). If an @m3e/web release moves those internals, this test
+ * fails by name instead of the `accessibility` label/description silently landing on the wrong node.
+ */
+test.describe("M3E internals the catalog depends on", () => {
+  test("the shadow-root selectors still match, and the accessibility attributes land on them", async ({ a2ui }) => {
+    const accessibility = { label: "Named", description: "Described" };
+    await a2ui.process(
+      createSurface("internals", [
+        { id: "root", component: "Column", children: ["short", "long", "num", "date"] },
+        { id: "short", component: "TextField", label: "Short", value: { "@path": "/short" }, accessibility },
+        { id: "long", component: "TextField", label: "Long", variant: "longText", value: { "@path": "/long" }, accessibility },
+        { id: "num", component: "TextField", label: "Num", variant: "number", value: { "@path": "/num" }, accessibility },
+        { id: "date", component: "DateTimeInput", label: "When", value: { "@path": "/date" }, accessibility },
+      ], { short: "", long: "", num: "", date: "" }),
+    );
+    await a2ui.settled();
+    const { page } = a2ui;
+    const probe = (host: string, inner: string) =>
+      page.locator(host).evaluate((el, selector) => el.shadowRoot?.querySelector(selector)?.getAttribute("aria-label") ?? null, inner);
+
+    const reached = {
+      "m3e-text-field → input|textarea": await probe("m3e-text-field", "input, textarea"),
+      "m3e-textarea → input|textarea": await probe("m3e-textarea", "input, textarea"),
+      "m3e-number-field → input|textarea": await probe("m3e-number-field", "input, textarea"),
+      "m3e-date-field → m3e-date-input": await probe("m3e-date-field", "m3e-date-input"),
+    };
+    expect(reached, "native control inside each M3E field's shadow root carries aria-label").toEqual({
+      "m3e-text-field → input|textarea": "Named",
+      "m3e-textarea → input|textarea": "Named",
+      "m3e-number-field → input|textarea": "Named",
+      "m3e-date-field → m3e-date-input": "Named",
+    });
+  });
+});
