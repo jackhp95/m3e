@@ -47,15 +47,18 @@
   },
   "files": [
     "dist",
-    "mapping.json"
+    "mapping.json",
+    "coverage.json",
+    "catalog.json"
   ],
   "scripts": {
     "build": "rimraf dist && tsc -p tsconfig.json && tsc -p tsconfig.server.json && npm run build:mcp-app",
     "cem": "echo \"@m3e/a2ui: using @m3e/web manifest\"",
-    "lint": "node scripts/require-web-built.mjs && eslint ./src ./test ./scripts ./apps ./*.ts ./*.js && node scripts/check-mapping.mjs",
+    "lint": "node scripts/require-web-built.mjs && eslint ./src ./test ./scripts ./apps ./*.ts ./*.js && node scripts/check-mapping.mjs && node scripts/check-coverage.mjs && node scripts/generate-catalog.mjs --check",
     "test": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs && playwright test",
     "test:unit": "node scripts/require-web-built.mjs && rimraf test-results && tsc -p test/unit/tsconfig.json && node --test test-results/unit/test/unit/*.test.js test/unit/*.test.mjs",
     "build:harness": "node scripts/require-web-built.mjs && rollup -c rollup.harness.config.js",
+    "generate": "node scripts/generate-catalog.mjs",
     "fetch:official": "node scripts/fetch-official.mjs",
     "fetch:language-lit": "node scripts/fetch-language-lit.mjs",
     "clean": "rimraf dist test-results harness-dist playwright-report",
@@ -80,6 +83,7 @@
     "@a2ui/lit": "0.17.1",
     "@ag-ui/client": "1.0.5",
     "@ag-ui/core": "1.0.5",
+    "@m3e/mcp": "^2.14.1",
     "@m3e/web": "^2.14.1",
     "@modelcontextprotocol/client": "2.5.0",
     "@modelcontextprotocol/core": "2.5.0",

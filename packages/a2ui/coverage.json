@@ -1,0 +1,446 @@
+{
+  "$comment": "Every one of the @m3e/web custom-elements manifest tags appears exactly once: as a catalog component's primary tag, folded into the named component, or excluded with a reason. Checked by scripts/check-coverage.mjs (run by `npm run lint`). Basic components are listed by identity (basic: true); a component with tag null draws no single m3e element.",
+  "catalogId": "https://jackhp95.github.io/m3e/a2ui/catalog.json",
+  "components": {
+    "Text": {
+      "tag": "m3e-heading",
+      "folds": [],
+      "basic": true
+    },
+    "Image": {
+      "tag": "m3e-avatar",
+      "folds": [],
+      "basic": true
+    },
+    "Icon": {
+      "tag": "m3e-icon",
+      "folds": [],
+      "basic": true
+    },
+    "Video": {
+      "tag": null,
+      "folds": [],
+      "basic": true
+    },
+    "AudioPlayer": {
+      "tag": null,
+      "folds": [],
+      "basic": true
+    },
+    "Row": {
+      "tag": null,
+      "folds": [],
+      "basic": true
+    },
+    "Column": {
+      "tag": null,
+      "folds": [],
+      "basic": true
+    },
+    "List": {
+      "tag": "m3e-list",
+      "folds": [],
+      "basic": true
+    },
+    "Card": {
+      "tag": "m3e-card",
+      "folds": [],
+      "basic": true
+    },
+    "Tabs": {
+      "tag": "m3e-tabs",
+      "folds": [
+        "m3e-tab",
+        "m3e-tab-panel"
+      ],
+      "basic": true
+    },
+    "Modal": {
+      "tag": "m3e-dialog",
+      "folds": [
+        "m3e-dialog-action",
+        "m3e-dialog-trigger"
+      ],
+      "basic": true
+    },
+    "Divider": {
+      "tag": "m3e-divider",
+      "folds": [],
+      "basic": true
+    },
+    "Button": {
+      "tag": "m3e-button",
+      "folds": [],
+      "basic": true
+    },
+    "TextField": {
+      "tag": "m3e-text-field",
+      "folds": [
+        "m3e-textarea"
+      ],
+      "basic": true
+    },
+    "CheckBox": {
+      "tag": "m3e-checkbox",
+      "folds": [],
+      "basic": true
+    },
+    "ChoicePicker": {
+      "tag": null,
+      "folds": [],
+      "basic": true
+    },
+    "Slider": {
+      "tag": "m3e-slider",
+      "folds": [
+        "m3e-slider-thumb"
+      ],
+      "basic": true
+    },
+    "DateTimeInput": {
+      "tag": "m3e-date-field",
+      "folds": [
+        "m3e-date-input",
+        "m3e-datepicker",
+        "m3e-datepicker-toggle",
+        "m3e-timepicker",
+        "m3e-timepicker-toggle",
+        "m3e-timepicker-input",
+        "m3e-timepicker-dial",
+        "m3e-timepicker-input-period-toggle"
+      ],
+      "basic": true
+    },
+    "Switch": {
+      "tag": "m3e-switch",
+      "folds": []
+    },
+    "Select": {
+      "tag": "m3e-dropdown",
+      "folds": [
+        "m3e-select",
+        "m3e-option",
+        "m3e-optgroup"
+      ]
+    },
+    "Combobox": {
+      "tag": "m3e-combobox",
+      "folds": [
+        "m3e-autocomplete",
+        "m3e-option-panel"
+      ]
+    },
+    "IconButton": {
+      "tag": "m3e-icon-button",
+      "folds": []
+    },
+    "Fab": {
+      "tag": "m3e-fab",
+      "folds": []
+    },
+    "FabMenu": {
+      "tag": "m3e-fab-menu",
+      "folds": [
+        "m3e-fab-menu-item",
+        "m3e-fab-menu-trigger"
+      ]
+    },
+    "ButtonGroup": {
+      "tag": "m3e-button-group",
+      "folds": []
+    },
+    "SplitButton": {
+      "tag": "m3e-split-button",
+      "folds": []
+    },
+    "Chip": {
+      "tag": "m3e-assist-chip",
+      "folds": [
+        "m3e-chip",
+        "m3e-filter-chip"
+      ]
+    },
+    "SuggestionChip": {
+      "tag": "m3e-suggestion-chip",
+      "folds": []
+    },
+    "ChipSet": {
+      "tag": "m3e-chip-set",
+      "folds": []
+    },
+    "FilterChips": {
+      "tag": "m3e-filter-chip-set",
+      "folds": []
+    },
+    "InputChips": {
+      "tag": "m3e-input-chip-set",
+      "folds": [
+        "m3e-input-chip"
+      ]
+    },
+    "SegmentedButtons": {
+      "tag": "m3e-segmented-button",
+      "folds": [
+        "m3e-button-segment"
+      ]
+    },
+    "RadioGroup": {
+      "tag": "m3e-radio-group",
+      "folds": [
+        "m3e-radio"
+      ]
+    },
+    "NumberField": {
+      "tag": "m3e-number-field",
+      "folds": []
+    },
+    "SearchBar": {
+      "tag": "m3e-search-bar",
+      "folds": []
+    },
+    "SearchView": {
+      "tag": "m3e-search-view",
+      "folds": []
+    },
+    "Seekbar": {
+      "tag": "m3e-seekbar",
+      "folds": []
+    },
+    "Badge": {
+      "tag": "m3e-badge",
+      "folds": []
+    },
+    "Callout": {
+      "tag": "m3e-callout",
+      "folds": []
+    },
+    "Skeleton": {
+      "tag": "m3e-skeleton",
+      "folds": []
+    },
+    "LoadingIndicator": {
+      "tag": "m3e-loading-indicator",
+      "folds": []
+    },
+    "Progress": {
+      "tag": "m3e-linear-progress-indicator",
+      "folds": [
+        "m3e-circular-progress-indicator"
+      ]
+    },
+    "Shape": {
+      "tag": "m3e-shape",
+      "folds": []
+    },
+    "ThemeIcon": {
+      "tag": "m3e-theme-icon",
+      "folds": []
+    },
+    "TextHighlight": {
+      "tag": "m3e-text-highlight",
+      "folds": []
+    },
+    "TextOverflow": {
+      "tag": "m3e-text-overflow",
+      "folds": []
+    },
+    "SlideShow": {
+      "tag": "m3e-slide",
+      "folds": []
+    },
+    "SlideGroup": {
+      "tag": "m3e-slide-group",
+      "folds": []
+    },
+    "Collapsible": {
+      "tag": "m3e-collapsible",
+      "folds": []
+    },
+    "Accordion": {
+      "tag": "m3e-accordion",
+      "folds": [
+        "m3e-expansion-panel",
+        "m3e-expansion-header"
+      ]
+    },
+    "Stepper": {
+      "tag": "m3e-stepper",
+      "folds": [
+        "m3e-step",
+        "m3e-step-panel",
+        "m3e-stepper-next",
+        "m3e-stepper-previous",
+        "m3e-stepper-reset"
+      ]
+    },
+    "Breadcrumb": {
+      "tag": "m3e-breadcrumb",
+      "folds": [
+        "m3e-breadcrumb-item",
+        "m3e-breadcrumb-item-button"
+      ]
+    },
+    "Toc": {
+      "tag": "m3e-toc",
+      "folds": [
+        "m3e-toc-item"
+      ]
+    },
+    "Tree": {
+      "tag": "m3e-tree",
+      "folds": [
+        "m3e-tree-item"
+      ]
+    },
+    "NavBar": {
+      "tag": "m3e-nav-bar",
+      "folds": [
+        "m3e-nav-item"
+      ]
+    },
+    "NavRail": {
+      "tag": "m3e-nav-rail",
+      "folds": [
+        "m3e-nav-rail-toggle"
+      ]
+    },
+    "NavMenu": {
+      "tag": "m3e-nav-menu",
+      "folds": [
+        "m3e-nav-menu-item",
+        "m3e-nav-menu-item-group"
+      ]
+    },
+    "Menu": {
+      "tag": "m3e-menu",
+      "folds": [
+        "m3e-menu-item",
+        "m3e-menu-item-checkbox",
+        "m3e-menu-item-radio",
+        "m3e-menu-item-group",
+        "m3e-menu-gap",
+        "m3e-menu-trigger"
+      ]
+    },
+    "Tooltip": {
+      "tag": "m3e-tooltip",
+      "folds": []
+    },
+    "RichTooltip": {
+      "tag": "m3e-rich-tooltip",
+      "folds": [
+        "m3e-rich-tooltip-action"
+      ]
+    },
+    "BottomSheet": {
+      "tag": "m3e-bottom-sheet",
+      "folds": [
+        "m3e-bottom-sheet-action",
+        "m3e-bottom-sheet-trigger"
+      ]
+    },
+    "Snackbar": {
+      "tag": "m3e-snackbar",
+      "folds": []
+    },
+    "Drawer": {
+      "tag": "m3e-drawer-container",
+      "folds": [
+        "m3e-drawer-toggle"
+      ]
+    },
+    "AppBar": {
+      "tag": "m3e-app-bar",
+      "folds": []
+    },
+    "Toolbar": {
+      "tag": "m3e-toolbar",
+      "folds": []
+    },
+    "SplitPane": {
+      "tag": "m3e-split-pane",
+      "folds": []
+    },
+    "Paginator": {
+      "tag": "m3e-paginator",
+      "folds": []
+    },
+    "Calendar": {
+      "tag": "m3e-calendar",
+      "folds": [
+        "m3e-month-view",
+        "m3e-year-view",
+        "m3e-multi-year-view"
+      ]
+    },
+    "FormField": {
+      "tag": "m3e-form-field",
+      "folds": []
+    },
+    "SwipeReveal": {
+      "tag": "m3e-swipe-reveal",
+      "folds": []
+    },
+    "ContentPane": {
+      "tag": "m3e-content-pane",
+      "folds": []
+    },
+    "ListItem": {
+      "tag": "m3e-list-item",
+      "folds": [
+        "m3e-list-item-button"
+      ]
+    },
+    "ActionList": {
+      "tag": "m3e-action-list",
+      "folds": [
+        "m3e-list-action"
+      ]
+    },
+    "SelectionList": {
+      "tag": "m3e-selection-list",
+      "folds": [
+        "m3e-list-option"
+      ]
+    },
+    "ExpandableListItem": {
+      "tag": "m3e-expandable-list-item",
+      "folds": []
+    },
+    "Carousel": {
+      "tag": "m3e-carousel",
+      "folds": [
+        "m3e-carousel-item",
+        "m3e-carousel-item-action"
+      ]
+    },
+    "CarouselGrid": {
+      "tag": "m3e-carousel-grid",
+      "folds": []
+    }
+  },
+  "excluded": {
+    "m3e-elevation": "Non-visual shadow primitive that m3e elements draw internally; A2UI has no elevation concept.",
+    "m3e-focus-ring": "Non-visual focus indicator drawn internally by interactive m3e elements.",
+    "m3e-pseudo-checkbox": "Presentation-only checkbox glyph used inside lists, menus and trees; not an interactive control.",
+    "m3e-pseudo-radio": "Presentation-only radio glyph used inside lists and menus; not an interactive control.",
+    "m3e-ripple": "Non-visual press-feedback primitive that m3e elements draw internally.",
+    "m3e-scroll-container": "Layout helper that adds scroll dividers; Column and List already scroll, so it has no A2UI meaning of its own.",
+    "m3e-state-layer": "Non-visual hover/focus/press overlay that m3e elements draw internally.",
+    "m3e-selection-indicator": "Non-visual selection overlay that m3e elements draw internally.",
+    "m3e-focus-trap": "Non-visual focus management that dialogs and sheets apply themselves.",
+    "m3e-floating-panel": "Internal popup surface used by menus, selects and comboboxes; not a user-facing component.",
+    "m3e-autofill": "Non-visual watcher for browser autofill on a native input; agents never author native inputs.",
+    "m3e-tap-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-pan-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-swipe-gesture": "Non-visual gesture recogniser; SwipeReveal covers the user-visible swipe interaction.",
+    "m3e-long-press-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-repeat-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-rotate-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-scale-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-sequence-gesture": "Non-visual gesture recogniser; A2UI actions are bound to components, not to raw input streams.",
+    "m3e-swipe-reveal-group": "Non-visual coordinator that closes sibling swipe-reveals; a host-page concern, not agent-authored structure.",
+    "m3e-textarea-autosize": "Non-visual helper that grows a native textarea; TextField's longText variant already uses m3e-textarea autosizing.",
+    "m3e-theme": "Non-visual application theming; the host page owns the theme, not the agent."
+  }
+}
