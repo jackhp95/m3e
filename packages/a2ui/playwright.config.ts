@@ -15,7 +15,7 @@ export default defineConfig({
   outputDir: "./test-results/playwright",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: 1,
+  retries: 0,
   workers: 4,
   timeout: 30_000,
   reporter: "list",
