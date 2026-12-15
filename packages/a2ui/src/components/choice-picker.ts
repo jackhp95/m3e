@@ -14,6 +14,9 @@ interface Option {
   value: string;
 }
 
+/** m3e filters a combobox by an option's `value`; A2UI values are stable ids, so match what the user sees: the label. */
+const matchLabel = (option: { label: string }, term: string): boolean => option.label.toLocaleLowerCase().includes(term.toLocaleLowerCase());
+
 const asArray = (value: unknown): string[] =>
   Array.isArray(value) ? value.map(String) : typeof value === "string" && value !== "" ? [value] : [];
 
@@ -116,6 +119,7 @@ export class M3eA2uiChoicePicker extends M3eA2uiControl<typeof ChoicePickerApi> 
       label=${label}
       ?multi=${multiple}
       require-selection
+      .filter=${matchLabel}
       .value=${multiple ? selected : (selected[0] ?? null)}
       @change=${(e: Event) => set(asArray((e.currentTarget as unknown as { value: unknown }).value))}
     >

@@ -74,8 +74,22 @@ export class M3eA2uiDateTimeInput extends M3eA2uiControl<typeof DateTimeInputApi
       @input=${(e: Event) => write(e, true)}
       @change=${(e: Event) => write(e, false)}
       @focusout=${this.touch}
+      @keydown=${this.dismissCalendar}
     ></m3e-date-field>`;
   }
+
+  /**
+   * A docked m3e-datepicker has no Escape handling (only the modal variant does), so a keyboard user could not
+   * dismiss the calendar. Escape from inside an open one closes it and returns focus to the field.
+   */
+  private readonly dismissCalendar = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape") return;
+    const picker = this.field()?.shadowRoot?.querySelector("m3e-datepicker") as (Element & { isOpen: boolean; hide(restoreFocus?: boolean): void }) | null;
+    if (!picker?.isOpen) return;
+    e.preventDefault();
+    e.stopPropagation(); // the first Escape closes the calendar only, not an enclosing Modal
+    picker.hide(true);
+  };
 
   private field(): Element | null {
     return this.querySelector("m3e-date-field");

@@ -204,8 +204,27 @@ export class M3eA2uiMenu extends Part {
         }}
         >${this.kid(p.trigger)}</span
       >
-      <m3e-menu id=${id} ${bind(p)}>${rows}</m3e-menu>`;
+      <m3e-menu id=${id} ${bind(p)} @toggle=${this.restoreFocus}>${rows}</m3e-menu>`;
   }
+
+  /** The element that had focus when the menu opened: what keyboard focus returns to. */
+  private opener: HTMLElement | null = null;
+
+  /**
+   * m3e hides the menu without restoring focus when an item is chosen, which drops keyboard focus on `<body>`
+   * (or leaves it on the hidden item). When the popover closes and focus was lost, it goes back to the opener.
+   */
+  private readonly restoreFocus = (e: Event) => {
+    const { newState } = e as ToggleEvent;
+    if (newState === "open") {
+      this.opener = document.activeElement as HTMLElement | null;
+      return;
+    }
+    const active = document.activeElement;
+    const lost = !active || active === document.body || (e.currentTarget as Element).contains(active);
+    if (lost && this.opener?.isConnected) this.opener.focus();
+    this.opener = null;
+  };
 }
 
 /** `Tooltip`: `m3e-tooltip` anchored to its child. */

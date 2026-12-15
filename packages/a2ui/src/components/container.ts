@@ -118,8 +118,15 @@ export class M3eA2uiModal extends M3eA2uiElement<typeof ModalApi> {
     :host .trigger {
       display: contents;
     }
+    :host .content {
+      outline: none;
+    }
   `;
 
+  /**
+   * m3e-dialog moves focus only to an `[autofocus]` element; without one, focus stays on the trigger behind
+   * the modal. The content wrapper takes it (APG: focus moves into the dialog), and Tab goes on to the first control.
+   */
   protected override render() {
     const props = this.controller.props;
     if (!props) return nothing;
@@ -131,7 +138,7 @@ export class M3eA2uiModal extends M3eA2uiElement<typeof ModalApi> {
         ?open=${this.isOpen}
         @closed=${() => (this.isOpen = false)}
       >
-        ${this.isOpen && props.content ? this.renderNode(props.content) : nothing}
+        ${this.isOpen && props.content ? html`<div class="content" tabindex="-1" autofocus>${this.renderNode(props.content)}</div>` : nothing}
       </m3e-dialog>`;
   }
 }
