@@ -7,10 +7,10 @@ State, data binding, functions, validation and `@checks` all come from the offic
 ## Install
 
 ```sh
-npm install @m3e/a2ui @m3e/web lit
+npm install @m3e/a2ui @m3e/web @a2ui/lit lit
 ```
 
-`@m3e/web` and `lit` are peer dependencies. `@a2ui/web_core`, `@a2ui/lit`, `@a2ui/markdown-it` and `zod` are pinned to exact versions.
+`@m3e/web`, `lit` and `@a2ui/lit` are peer dependencies. `@a2ui/lit` supplies `<a2ui-surface>`, which the host app mounts and which registers itself when imported; this package never imports it, so it is a peer rather than a dependency (the app owns the one copy that registers the element). `@a2ui/web_core`, `@a2ui/markdown-it` and `zod` are pinned to exact versions.
 
 ## Use
 
