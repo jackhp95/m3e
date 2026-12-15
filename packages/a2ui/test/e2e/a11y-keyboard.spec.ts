@@ -178,9 +178,25 @@ test.describe("keyboard only", () => {
           await page.keyboard.press("Enter"); // m3e's chip set hands focus to its input on the first key and drops it
           await expect.poll(() => page.evaluate(() => { let a: Element | null = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a?.tagName; })).toBe("INPUT");
         }
-        await page.keyboard.type("g"); // only Green contains a "g"
-        await expect(page.getByRole("option")).toHaveCount(1);
-        await page.keyboard.press("ArrowDown");
+        const focusedValue = () =>
+          page.evaluate(() => { let a: Element | null = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return (a as HTMLInputElement | null)?.value ?? ""; });
+        // Type the filter; m3e's input-chip-set can still drop a keystroke right after taking focus (see
+        // the README), so a user who sees an empty field types again.
+        await expect(async () => {
+          if ((await focusedValue()) === "") await page.keyboard.type("g"); // only Green contains a "g"
+          expect(await focusedValue()).toBe("g");
+        }).toPass({ intervals: [100, 250, 500], timeout: 5000 });
+        // m3e's input-chip-set sometimes leaves the popup closed after the filter keystroke (an upstream
+        // quirk, see the README). ARIA combobox keyboarding: ArrowDown opens the popup and then moves to
+        // the first option, so a keyboard user presses it until an option is active (aria-activedescendant
+        // on the focused input); Enter before that would choose nothing.
+        const activeDescendant = () =>
+          page.evaluate(() => { let a: Element | null = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a?.getAttribute("aria-activedescendant") ?? ""; });
+        await expect(async () => {
+          await page.keyboard.press("ArrowDown");
+          expect(await activeDescendant()).not.toBe("");
+        }).toPass({ intervals: [100, 250, 500], timeout: 5000 });
+        await expect(page.getByRole("option")).toHaveCount(1); // the filter left only Green
         await page.keyboard.press("Enter");
         await expect.poll(() => a2ui.dataModel(`filter-${variant}`)).toEqual({ colour: ["green"] });
       });

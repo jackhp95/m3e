@@ -169,6 +169,7 @@ No stock `a2ui-basic-*` element is used, so no `--a2ui-*` → `--md-sys-*` bridg
 - **Text** is rendered through web_core's `markdown()` directive with `@a2ui/markdown-it`; Markdown headings become `m3e-heading`.
 - **Media** URLs go through web_core's `sanitizeMediaUrl`. `openUrl` runs only under a real user activation (web_core enforces `requiresUserActivation`).
 - **Icon** names are mapped from A2UI's camelCase to Material Symbols ligatures. The Material Symbols font is optional: without it the ligature text shows. Load it yourself (for example from Google Fonts or self-hosted) when you want glyphs.
+- **Known `@m3e/web` keyboard quirks** (upstream, not worked around in the catalog): in a filterable multiple-selection ChoicePicker (`m3e-input-chip-set`) the first key after tabbing in only moves focus to the input, a keystroke right after that can be dropped, and the option popup can stay closed after typing; ArrowDown opens it, as the ARIA combobox pattern prescribes. `m3e-date-field` does not auto-advance between segments (use ArrowRight). `m3e-carousel` renders `role=grid` without rows (axe `aria-required-children` is disabled for it only).
 - **Accessibility**: `accessibility.label`/`description` are placed on the native control inside the M3E field. M3E renders that control in a shadow root, so `TextField` and `DateTimeInput` reach into it (`m3e-text-field` → `input`/`textarea`, `m3e-date-field` → `m3e-date-input`). That coupling is covered by the accessibility conformance cases below.
 
 ## Transports and hosts
