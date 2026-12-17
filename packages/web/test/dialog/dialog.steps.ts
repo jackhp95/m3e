@@ -96,6 +96,13 @@ Given("a dialog with focusable content and an action", ({ dialog }) => {
   dialog.action = '<div slot="actions"><m3e-button><m3e-dialog-action>Close</m3e-dialog-action></m3e-button></div>';
 });
 When("the user focuses dialog content", async ({ page }) => page.getByRole("textbox", { name: "First" }).focus());
+Then("the dialog content has focus", async ({ page }) =>
+  expect(page.getByRole("textbox", { name: "First" })).toBeFocused(),
+);
+When("the user tabs from the dialog action {string}", async ({ page }, label: string) => {
+  await page.getByRole("button", { name: label, exact: true }).focus();
+  await page.keyboard.press("Tab");
+});
 When("the application sets the dialog open attribute", async ({ dialog }) =>
   dialog.dialog.evaluate((element) => element.setAttribute("open", "")),
 );

@@ -132,6 +132,19 @@ Feature: Dialog
       And the application shows the dialog
       Then tabbing stays inside the dialog
 
+    Scenario: Opening a dialog focuses its first focusable content
+      Given a dialog with focusable content and an action
+      When the dialog renders
+      And the application shows the dialog
+      Then the dialog content has focus
+
+    Scenario: Tabbing from the last action wraps to the dialog content
+      Given a dialog with focusable content and an action
+      When the dialog renders
+      And the application shows the dialog
+      And the user tabs from the dialog action "Close"
+      Then the dialog content has focus
+
     Scenario: Focus trapping can be disabled
       Given a dialog with focus trapping disabled
       When the dialog renders
