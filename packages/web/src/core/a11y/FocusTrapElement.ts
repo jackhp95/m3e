@@ -39,6 +39,11 @@ export class M3eFocusTrapElement extends Disabled(LitElement) {
     return html`${trap}<slot></slot>${trap}`;
   }
 
+  /** Focuses the first focusable element within the trap. */
+  focusFirst(): void {
+    this.#getFirstAndLastFocusableChild()[0]?.focus();
+  }
+
   /** @private */
   #onFocus(e: FocusEvent): void {
     function matchesRelatedTarget(relatedTarget: EventTarget | null, test: HTMLElement | null): boolean {

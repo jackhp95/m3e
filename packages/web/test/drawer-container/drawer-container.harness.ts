@@ -7,6 +7,7 @@ export class DrawerContainerHarness {
   toggleSide?: "start" | "end";
   focusable = false;
   endFocusable = false;
+  startMenu = false;
   secondContainer = false;
   direction?: "ltr" | "rtl";
 
@@ -36,7 +37,7 @@ export class DrawerContainerHarness {
       <m3e-button id="drawer-trigger" toggle>Menu${this.toggleSide ? `<m3e-drawer-toggle for="${target}"></m3e-drawer-toggle>` : ""}</m3e-button>
       <m3e-button id="drawer-other-trigger" toggle>Other menu</m3e-button>
       <m3e-drawer-container id="drawer-container" ${this.attributes} style="height: 200px; ${this.containerStyle}">
-        <nav slot="start" id="navigation" aria-label="Primary navigation" style="${this.startStyle}">Start navigation${this.focusable ? '<button id="drawer-first">First</button><button id="drawer-last">Last</button>' : ""}</nav>
+        <nav slot="start" id="navigation" aria-label="Primary navigation" style="${this.startStyle}">Start navigation${this.focusable ? '<button id="drawer-first">First</button><button id="drawer-last">Last</button>' : ""}${this.startMenu ? '<m3e-button id="drawer-menu-trigger">More<m3e-menu-trigger for="drawer-menu"></m3e-menu-trigger></m3e-button><m3e-menu id="drawer-menu"><m3e-menu-item>Item</m3e-menu-item></m3e-menu>' : ""}</nav>
         <main><button id="drawer-main">Main content</button></main>
         <aside slot="end" id="details">End details${this.endFocusable ? '<button id="end-first">First</button><button id="end-last">Last</button>' : ""}</aside>
       </m3e-drawer-container>

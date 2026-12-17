@@ -182,6 +182,35 @@ When("the user tabs from the last start drawer action", async ({ page }) => {
 });
 Then("focus remains in the start drawer", async ({ page }) => expect(page.locator("#drawer-first")).toBeFocused());
 
+Given("a start {string} drawer with focusable content and a toggle", ({ drawer }, mode: string) => {
+  drawer.attributes = `start-mode="${mode}"`;
+  drawer.toggleSide = "start";
+  drawer.focusable = true;
+});
+When("the user opens the drawer from the keyboard", async ({ page, drawer }) => {
+  await drawer.toggle.focus();
+  await page.keyboard.press("Enter");
+});
+When("the user focuses the first start drawer action", async ({ page }) => page.locator("#drawer-first").focus());
+Then("the first start drawer action has focus", async ({ page }) =>
+  expect(page.locator("#drawer-first")).toBeFocused(),
+);
+When("focus is on the page body", async ({ page }) =>
+  page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()),
+);
+When("the user presses Escape in the drawer", async ({ page }) => page.keyboard.press("Escape"));
+Given("an open start {string} drawer with a menu", ({ drawer }, mode: string) => {
+  drawer.attributes = `start start-mode="${mode}"`;
+  drawer.startMenu = true;
+});
+When("the user opens the drawer menu from the keyboard", async ({ page }) => {
+  await page.locator("#drawer-menu-trigger").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Item" })).toBeFocused();
+});
+Then("the drawer menu is closed", async ({ page }) => expect(page.locator("#drawer-menu")).toBeHidden());
+Then("the drawer toggle has focus", async ({ drawer }) => expect(drawer.toggle).toBeFocused());
+
 Given("an open side start drawer and a closed over end drawer", ({ drawer }) => {
   drawer.attributes = 'start start-mode="side" end-mode="over"';
 });

@@ -151,6 +151,11 @@ export class M3eDrawerContainerElement extends SupportsDirectionality(
   /** @private */ #breakpointUnobserve?: () => void;
   /** @private */ #disableStartFocusTrap = false;
   /** @private */ #disableEndFocusTrap = false;
+  /** @private */ #modal = false;
+  /** @private */ #invoker: Element | null = null;
+  /** @private */ #escapeInPopup = false;
+  /** @private */ readonly #documentKeyDownCaptureHandler = (e: KeyboardEvent) => this.#captureDocumentKeyDown(e);
+  /** @private */ readonly #documentKeyDownHandler = (e: KeyboardEvent) => this.#handleDocumentKeyDown(e);
 
   /** @private */
   #resizeController = new ResizeController(this, {
@@ -199,11 +204,15 @@ export class M3eDrawerContainerElement extends SupportsDirectionality(
   override connectedCallback(): void {
     super.connectedCallback();
     addCustomState(this, "--no-animate");
+    document.addEventListener("keydown", this.#documentKeyDownCaptureHandler, { capture: true });
+    document.addEventListener("keydown", this.#documentKeyDownHandler);
   }
 
   /** @inheritdoc */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    document.removeEventListener("keydown", this.#documentKeyDownCaptureHandler, { capture: true });
+    document.removeEventListener("keydown", this.#documentKeyDownHandler);
 
     this.#breakpointUnobserve?.();
     this.#clearMode();
@@ -240,6 +249,26 @@ export class M3eDrawerContainerElement extends SupportsDirectionality(
         this.start = false;
       }
     }
+
+    const modal = this.#isModal();
+    if (this.hasUpdated) {
+      const opened = (changedProperties.has("start") && this.start) || (changedProperties.has("end") && this.end);
+      const closed =
+        (changedProperties.get("start") === true && !this.start) ||
+        (changedProperties.get("end") === true && !this.end);
+
+      if (modal && opened) {
+        this.#invoker ??= document.activeElement;
+        this.updateComplete.then(() => this.#focusModalDrawer());
+      } else if (!modal && this.#modal) {
+        const invoker = this.#invoker;
+        this.#invoker = null;
+        if (closed && invoker instanceof HTMLElement) {
+          this.updateComplete.then(() => invoker.focus());
+        }
+      }
+    }
+    this.#modal = modal;
   }
 
   /** @inheritdoc */
@@ -303,6 +332,35 @@ export class M3eDrawerContainerElement extends SupportsDirectionality(
       this.end = false;
     }
     this.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  /** @private */
+  #captureDocumentKeyDown(e: KeyboardEvent): void {
+    // Nested menus, selects and dialogs close themselves on Escape before the event bubbles back up.
+    const path = e.composedPath();
+    const index = path.indexOf(this);
+    this.#escapeInPopup = (index < 0 ? path : path.slice(0, index)).some(
+      (x) => x instanceof Element && x.matches(":popover-open, :modal, [role=combobox][aria-expanded=true]"),
+    );
+  }
+
+  /** @private */
+  #handleDocumentKeyDown(e: KeyboardEvent): void {
+    if (this.#modal && !this.#escapeInPopup && e.key === "Escape" && !e.defaultPrevented && !e.shiftKey && !e.ctrlKey) {
+      e.preventDefault();
+      this.#handleScrimClick();
+    }
+  }
+
+  /** @private */
+  #isModal(): boolean {
+    return (this.start && this._startMode !== "side") || (this.end && this._endMode !== "side");
+  }
+
+  /** @private */
+  #focusModalDrawer(): void {
+    const side = this.start && this._startMode !== "side" ? "start" : "end";
+    this.shadowRoot?.querySelector(`.${side}`)?.querySelector("m3e-focus-trap")?.focusFirst();
   }
 
   /** @private */

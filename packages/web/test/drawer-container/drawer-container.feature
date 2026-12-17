@@ -153,6 +153,59 @@ Feature: Drawer container
         | over |
         | push |
 
+    Scenario Outline: A modal drawer takes focus when opened and Escape returns it to the toggle
+      Given a start "<mode>" drawer with focusable content and a toggle
+      When the drawer container renders
+      And the user opens the drawer from the keyboard
+      Then the first start drawer action has focus
+      When the user presses Escape in the drawer
+      Then the start drawer is closed
+      And the drawer toggle is collapsed and unselected
+      And the drawer toggle has focus
+
+      Examples:
+        | mode |
+        | over |
+        | push |
+
+    Scenario: Clicking the scrim returns focus to the drawer toggle
+      Given a start "over" drawer with focusable content and a toggle
+      When the drawer container renders
+      And the user opens the drawer from the keyboard
+      And the user clicks the drawer scrim
+      Then the start drawer is closed
+      And the drawer toggle has focus
+
+    Scenario: Escape closes a modal drawer when focus is on the page body
+      Given an open start "over" drawer with focusable content
+      When the drawer container renders
+      And focus is on the page body
+      And the user presses Escape in the drawer
+      Then the start drawer is closed
+
+    Scenario: Changing an open modal drawer to side mode leaves focus in the drawer
+      Given a start "push" drawer with focusable content and a toggle
+      When the drawer container renders
+      And the user opens the drawer from the keyboard
+      And the application changes the start drawer mode to "side"
+      Then the start drawer is open
+      And the first start drawer action has focus
+
+    Scenario: Escape in a menu inside a modal drawer closes only the menu
+      Given an open start "over" drawer with a menu
+      When the drawer container renders
+      And the user opens the drawer menu from the keyboard
+      And the user presses Escape in the drawer
+      Then the drawer menu is closed
+      And the start drawer is open
+
+    Scenario: Escape does not close a side drawer
+      Given an open start "side" drawer with focusable content
+      When the drawer container renders
+      And the user focuses the first start drawer action
+      And the user presses Escape in the drawer
+      Then the start drawer is open
+
     Scenario: An open side drawer remains interactive when the other drawer uses over mode
       Given an open side start drawer and a closed over end drawer
       When the drawer container renders
